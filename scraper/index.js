@@ -12,6 +12,8 @@ const STATE_DIR = process.env.STATE_DIR || join(HERE, 'state');
 const DATA_DIR = process.env.DATA_DIR || join(HERE, '..', 'web', 'data');
 const DEFAULT_JURUSAN = process.env.MY_JURUSAN || 'D-III TEKNOLOGI KOMPUTER';
 const HISTORY_MAX = 300;
+// Hanya jenis pengadaan ini yang dipantau (pisahkan dengan koma; kosongkan untuk semua).
+const PENGADAAN = (process.env.PENGADAAN ?? 'CPNS').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
 
 async function readJson(path, fallback) {
   try { return JSON.parse(await readFile(path, 'utf8')); } catch { return fallback; }
@@ -30,10 +32,15 @@ async function main() {
   await mkdir(STATE_DIR, { recursive: true });
   await mkdir(DATA_DIR, { recursive: true });
 
-  const state = await readJson(join(STATE_DIR, 'state.json'), { hash: null, updatedAt: null, rows: {}, firstSeen: { ins: {}, ev: {} } });
+  const filterKey = PENGADAAN.join(',');
+  let state = await readJson(join(STATE_DIR, 'state.json'), null);
+  // Snapshot lama dibuat dengan saringan lain: mulai dari baseline baru supaya tidak muncul ribuan "formasi dihapus".
+  if (!state || state.filter !== filterKey) state = { hash: null, updatedAt: null, rows: {}, firstSeen: { ins: {}, ev: {} } };
   const history = await readJson(join(STATE_DIR, 'changes.json'), []);
 
-  const raw = await fetchFormasi();
+  const all = await fetchFormasi();
+  const raw = PENGADAAN.length ? all.filter((r) => PENGADAAN.includes(String(r.jenis_pengadaan).toUpperCase())) : all;
+  if (!raw.length) throw new Error(`Tidak ada formasi dengan jenis pengadaan ${filterKey || '(semua)'}; periksa PENGADAAN atau format API.`);
   const hash = dataHash(raw);
   const curr = Object.fromEntries(raw.map((r) => [r.id, toSnapshotRow(r)]));
   const baseline = Object.keys(state.rows).length === 0;
@@ -48,6 +55,7 @@ async function main() {
   const changes = diff(state.rows, curr, now);
   const changed = baseline || hash !== state.hash;
   const updatedAt = changed ? now : state.updatedAt;
+  console.log(`Pengadaan ${filterKey || 'semua'}: ${raw.length} dari ${all.length} formasi`);
   console.log(`Formasi: ${raw.length} · hash ${hash} · ${baseline ? 'baseline' : `${changes.length} perubahan`}`);
 
   const allHistory = [...changes, ...history].slice(0, HISTORY_MAX);
@@ -65,7 +73,7 @@ async function main() {
   const meta = { hash, updatedAt, checkedAt: now, total: raw.length,
     instansiBaru: changes.filter((c) => c.type === 'instansi_baru').map((c) => c.ins) };
   await writeFile(join(DATA_DIR, 'meta.json'), JSON.stringify(meta));
-  await writeFile(join(STATE_DIR, 'state.json'), JSON.stringify({ hash, updatedAt, rows: curr, firstSeen }));
+  await writeFile(join(STATE_DIR, 'state.json'), JSON.stringify({ hash, updatedAt, rows: curr, firstSeen, filter: filterKey }));
   await writeFile(join(STATE_DIR, 'changes.json'), JSON.stringify(allHistory));
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
 

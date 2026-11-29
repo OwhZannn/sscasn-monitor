@@ -214,7 +214,7 @@ function renderRows() {
       <div class="td" role="cell">${chip(it)}</div>
       <div class="td" role="cell">
         <div class="jab" title="${esc(it.jab)}">${esc(it.jab)}</div>
-        <div class="ins"><span>${esc(it.ins)}</span>${it.jf !== 'UMUM' ? `<span class="tag">${esc(it.jf)}</span>` : ''}<span class="tag">${esc(it.pg)}</span>${isBaru(it.ins) ? '<span class="tag tag--baru">Baru</span>' : ''}${it.only ? '<span class="tag">Hanya jurusan ini</span>' : ''}${it.semuaJurusan ? '<span class="tag">Semua jurusan</span>' : ''}</div>
+        <div class="ins"><span>${esc(it.ins)}</span>${it.jf !== 'UMUM' ? `<span class="tag">${esc(it.jf)}</span>` : ''}${S.data.dict.pg.length > 1 ? `<span class="tag">${esc(it.pg)}</span>` : ''}${isBaru(it.ins) ? '<span class="tag tag--baru">Baru</span>' : ''}${it.only ? '<span class="tag">Hanya jurusan ini</span>' : ''}${it.semuaJurusan ? '<span class="tag">Semua jurusan</span>' : ''}</div>
         <div class="nums-m"><span>Kuota ${fmt(it.q)}</span><span>${it.pool} jurusan</span><span>${fmtRasio(it.rasio)} kursi/jurusan</span></div>
       </div>
       <div class="td lok" role="cell" title="${esc(it.lok)}">${esc(it.lok)}</div>
@@ -240,6 +240,7 @@ function renderFilters() {
   f.ins = options($('f-ins'), it.map((x) => x.ins), f.ins, 'Semua instansi', (v) => isBaru(v) ? `${v} · BARU` : v);
   f.jf = options($('f-jf'), it.map((x) => x.jf), f.jf, 'Semua jenis');
   f.pg = options($('f-pg'), it.map((x) => x.pg), f.pg, 'Semua pengadaan');
+  $('f-pg').closest('.f').hidden = new Set(it.map((x) => x.pg)).size < 2;  // hanya satu jenis: saringan tidak berguna
   renderFilterCount();
 }
 

@@ -55,6 +55,8 @@ Dashboard langsung bisa dipakai tanpa Firebase (mode lokal). Jurusan bawaan adal
 
 ## Catatan
 
+- **Hanya CPNS.** Scraper menyaring `jenis_pengadaan` sebelum membandingkan data. Untuk memantau jenis lain, set variabel `PENGADAAN` (misalnya `CPNS,PPPK Guru`; kosong = semua). Mengubahnya membuat baseline baru tanpa notifikasi.
+
 - **Notifikasi browser** hanya muncul selama dashboard terbuka di salah satu tab. Untuk peringatan saat tab tertutup, Telegram yang dipakai.
 - **Cron GitHub Actions** bisa terlambat beberapa menit, dan otomatis berhenti setelah 60 hari tanpa aktivitas di repositori publik.
 - **Beban ke server BKN** dijaga tetap kecil: satu request setiap 15 menit, sama dengan masa cache portal itu sendiri. Kalau BKN mengubah atau menutup endpoint ini, scraper akan gagal dan mengirim pesan error ke Telegram.
