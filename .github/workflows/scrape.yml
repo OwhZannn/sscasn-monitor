@@ -1,7 +1,7 @@
 name: pantau-formasi
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'   # tetap tiap 15 menit, tapi bukan di menit :00/:15 yang paling padat di GitHub
   workflow_dispatch:
 
 concurrency:
