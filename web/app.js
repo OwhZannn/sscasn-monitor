@@ -538,7 +538,7 @@ async function startFirebase() {
   };
   au.onAuthStateChanged(auth, async (user) => {
     S.fb.user = user;
-    btn.textContent = user ? 'Keluar' : 'Masuk untuk sinkron';
+    btn.innerHTML = user ? 'Keluar' : 'Masuk<span class="hide-s"> untuk sinkron</span>';
     if (!user) return;
     try {
       const snap = await fs.getDoc(fs.doc(db, 'config', 'owner'));
@@ -662,6 +662,20 @@ function bind() {
     if (t === 'top') window.scrollTo({ top: 0, behavior: smooth() });
     else $(t).scrollIntoView({ behavior: smooth() });
   }));
+
+  // Tanda halaman aktif di navigasi bawah mengikuti posisi gulir.
+  let spyFrame = 0;
+  const spy = () => {
+    spyFrame = 0;
+    if (!matchMedia('(max-width: 760px)').matches) return;
+    const y = scrollY + innerHeight * 0.35;
+    const at = (id) => $(id).getBoundingClientRect().top + scrollY;
+    let cur = navBtns[0];
+    if (y >= at('results')) cur = S.filters.bm ? navBtns[3] : navBtns[1];
+    if (y >= at('summary-panel')) cur = navBtns[2];
+    setCurrent(cur);
+  };
+  addEventListener('scroll', () => { spyFrame ||= requestAnimationFrame(spy); }, { passive: true });
 
   $('d-close').onclick = () => $('detail').close();
   $('detail').addEventListener('click', (e) => { if (e.target === $('detail')) $('detail').close(); });
