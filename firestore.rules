@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Ganti dengan UID akun Google Anda (Firebase Console → Authentication → Users).
+    function isOwner() { return request.auth != null && request.auth.uid == 'GB8cVALoojR7mYQH8VZ3gTH1pOD3'; }
+
+    // Sinyal realtime untuk dashboard: siapa pun boleh membaca, hanya scraper (Admin SDK) yang menulis.
+    match /meta/{id} { allow read: if true; allow write: if false; }
+
+    // Jurusan saya + formasi tersimpan: hanya pemilik. Scraper membaca lewat Admin SDK.
+    match /config/owner { allow read, write: if isOwner(); }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

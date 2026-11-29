@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pantau Formasi CASN</title>
+<meta name="theme-color" content="#F4EFE8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21h16M6 21V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v16M15 9h3a1 1 0 0 1 1 1v11M9 8h2M9 12h2M9 16h2"/></symbol>
+    <symbol id="i-case" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top__inner">
+    <a class="mark" href="#top" aria-label="Pantau Formasi CASN, ke atas">PANTAU <i>/</i> FORMASI</a>
+    <div class="top__tools">
+      <p class="live" id="live" aria-live="polite"><span class="live__dot"></span><span id="live-text">Memuat data…</span></p>
+      <div class="bell">
+        <button class="icon-btn" id="bell-btn" aria-expanded="false" aria-controls="bell-panel">
+          <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>
+          <span class="sr-only">Pemberitahuan</span>
+          <span class="bell__count" id="bell-count" hidden>0</span>
+        </button>
+        <div class="bell__panel card" id="bell-panel" hidden>
+          <div class="bell__head">
+            <h2>Pemberitahuan</h2>
+            <button class="link" id="bell-read">Tandai semua dibaca</button>
+          </div>
+          <ol class="bell__list" id="bell-list"></ol>
+          <div class="bell__foot">
+            <button class="link" id="notif-enable">Tampilkan juga sebagai notifikasi browser</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn--secondary btn--sm" id="auth-btn" hidden>Masuk</button>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="top">
+  <div class="banner" id="banner" hidden role="status"></div>
+
+  <section class="hero card" aria-labelledby="hero-title">
+    <div class="hero__form">
+      <p class="eyebrow" id="hero-title">Kualifikasi pendidikan</p>
+      <button class="field" id="jurusan-btn" aria-haspopup="dialog">
+        <span class="field__value" id="jurusan-value">—</span>
+        <span class="field__hint"><span id="jurusan-hint">Ganti</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      </button>
+      <p class="hero__lede" id="hero-lede"></p>
+      <div class="viewing" id="viewing" hidden>
+        <span>Anda sedang melihat jurusan lain.</span>
+        <button class="btn btn--primary btn--sm" id="make-mine">Jadikan jurusan saya</button>
+        <button class="btn btn--secondary btn--sm" id="back-mine">Kembali ke jurusan saya</button>
+      </div>
+    </div>
+    <article class="best" id="hero-best" hidden>
+      <div class="ring-slot" id="best-stamp"></div>
+      <div class="best__text">
+        <p class="eyebrow">Paling longgar</p>
+        <h2 id="best-jab"></h2>
+        <p id="best-meta"></p>
+        <button class="btn btn--primary btn--sm" id="best-open">Lihat detail <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+    </article>
+  </section>
+
+  <div class="layout">
+    <aside class="rail">
+      <section class="filters card" aria-labelledby="flt-title">
+        <p class="eyebrow" id="flt-title">Saring formasi</p>
+        <div class="search">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="sr-only" for="f-q">Cari jabatan, lokasi, atau instansi</label>
+          <input id="f-q" type="search" placeholder="Cari formasi…">
+          <button class="search__more" id="f-more" aria-expanded="true" aria-controls="f-adv" aria-label="Saringan lain">
+            <svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>
+            <span class="search__badge" id="f-count" hidden></span>
+          </button>
+        </div>
+        <div class="adv" id="f-adv">
+          <label class="f"><span>Seleksi</span><select id="f-ev"></select></label>
+          <label class="f"><span>Instansi</span><select id="f-ins"></select></label>
+          <label class="f"><span>Jenis formasi</span><select id="f-jf"></select></label>
+          <label class="f"><span>Pengadaan</span><select id="f-pg"></select></label>
+          <div class="toggles">
+            <label class="switch"><input type="checkbox" role="switch" id="f-luas"><span class="switch__track" aria-hidden="true"></span>Sembunyikan formasi terbuka luas</label>
+            <label class="switch"><input type="checkbox" role="switch" id="f-bm"><span class="switch__track" aria-hidden="true"></span>Hanya yang disimpan</label>
+          </div>
+        </div>
+      </section>
+      <section class="legend card" aria-labelledby="lg-title">
+        <p class="eyebrow" id="lg-title">Sebaran skor</p>
+        <div class="legend__list" id="legend"></div>
+        <p class="legend__note">Klik salah satu untuk menyaring.</p>
+      </section>
+    </aside>
+
+    <section class="results card" id="results" aria-labelledby="results-title">
+      <div class="results__head">
+        <div>
+          <p class="eyebrow">Formasi untuk jurusan ini</p>
+          <h2 id="results-title" class="results__count"></h2>
+        </div>
+        <button class="btn btn--secondary btn--sm" id="csv-btn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Ekspor CSV</button>
+      </div>
+      <div class="table" role="table" aria-describedby="results-title">
+        <div class="tr th" role="row">
+          <button role="columnheader" class="sort" data-sort="skor">Skor</button>
+          <button role="columnheader" class="sort" data-sort="jab">Jabatan &amp; instansi</button>
+          <button role="columnheader" class="sort" data-sort="lok">Lokasi</button>
+          <button role="columnheader" class="sort num" data-sort="q">Kuota</button>
+          <button role="columnheader" class="sort num" data-sort="pool">Jurusan</button>
+          <button role="columnheader" class="sort num" data-sort="rasio">Kursi/jurusan</button>
+          <span role="columnheader" class="sr-only">Simpan</span>
+        </div>
+        <div id="rows" role="rowgroup"></div>
+        <div class="more" id="more" hidden><button class="btn btn--secondary" id="more-btn">Tampilkan 100 lagi</button></div>
+        <p class="note">Skor membandingkan kuota dengan jumlah jurusan yang boleh mendaftar, terhadap formasi lain yang menerima jurusan ini. Skor bukan peluang lulus: jumlah pelamar dan nilai SKD tidak diketahui.</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel card" id="summary-panel" aria-labelledby="sum-title">
+        <div class="panel__head">
+          <p class="eyebrow" id="sum-title">Ringkasan</p>
+        </div>
+        <div class="seg" role="tablist" aria-labelledby="sum-title">
+          <button role="tab" aria-selected="true" data-group="ins"><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg>Instansi</button>
+          <button role="tab" aria-selected="false" data-group="jab"><svg class="ico" aria-hidden="true"><use href="#i-case"/></svg>Jabatan</button>
+        </div>
+        <ol class="summary" id="summary"></ol>
+      </section>
+      <section class="panel card" id="log-panel" aria-labelledby="log-title">
+        <div class="panel__head"><p class="eyebrow" id="log-title">Perubahan terbaru</p></div>
+        <ol class="log" id="log"></ol>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi">
+  <button data-nav="top" aria-current="true"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Beranda</button>
+  <button data-nav="results"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Formasi</button>
+  <button data-nav="summary-panel"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Ringkasan</button>
+  <button data-nav="saved"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg>Disimpan</button>
+</nav>
+
+<dialog class="picker" id="picker" aria-labelledby="picker-title">
+  <form method="dialog" class="picker__form" id="picker-form">
+    <h2 id="picker-title">Pilih kualifikasi pendidikan</h2>
+    <p class="picker__help">Nama jurusan harus sama persis dengan ijazah. "D-III Teknik Komputer" dan "D-III Teknologi Komputer" dihitung berbeda.</p>
+    <label class="f"><span>Jenjang</span><select id="pk-jenjang"></select></label>
+    <div class="search search--plain">
+      <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="sr-only" for="pk-q">Jurusan</label>
+      <input id="pk-q" type="search" placeholder="Ketik nama jurusan" autocomplete="off" aria-controls="pk-list">
+    </div>
+    <ul class="picker__list" id="pk-list" role="listbox" aria-label="Jurusan"></ul>
+    <div class="picker__actions">
+      <button value="cancel" class="btn btn--ghost">Batal</button>
+      <button type="button" class="btn btn--secondary" id="pk-view" disabled>Lihat saja</button>
+      <button type="button" class="btn btn--primary" id="pk-save" disabled>Jadikan jurusan saya</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="detail" id="detail" aria-labelledby="d-jab">
+  <div class="detail__inner">
+    <button class="icon-btn detail__close" id="d-close" aria-label="Tutup"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="detail__top">
+      <div class="ring-slot ring-slot--big" id="d-stamp"></div>
+      <div>
+        <p class="eyebrow" id="d-ev"></p>
+        <h2 id="d-jab"></h2>
+        <p class="detail__ins" id="d-ins"></p>
+      </div>
+    </div>
+    <dl class="facts" id="d-facts"></dl>
+    <h3 class="detail__sub">Jurusan yang diterima <span id="d-pool"></span></h3>
+    <ul class="jurusan" id="d-jurusan"></ul>
+    <div class="detail__actions">
+      <button class="btn btn--primary" id="d-bm">Simpan formasi</button>
+      <a class="btn btn--secondary" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener noreferrer">Buka di portal SSCASN</a>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

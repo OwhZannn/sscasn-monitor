@@ -1,0 +1,10 @@
+node_modules/
+scraper/state/
+*.log
+.firebase/
+
+# kunci & rahasia: jangan pernah di-commit
+*-firebase-adminsdk-*.json
+service-account*.json
+.env
+.env.*
