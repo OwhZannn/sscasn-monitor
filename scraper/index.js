@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, appendFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchFormasi } from './fetch.js';
@@ -12,6 +12,9 @@ const STATE_DIR = process.env.STATE_DIR || join(HERE, 'state');
 const DATA_DIR = process.env.DATA_DIR || join(HERE, '..', 'web', 'data');
 const DEFAULT_JURUSAN = process.env.MY_JURUSAN || 'D-III TEKNOLOGI KOMPUTER';
 const HISTORY_MAX = 300;
+// v2: BKN memindahkan data ke /spf/{event_id} (per event); isinya jauh lebih banyak dari snapshot lama.
+const SUMBER_DATA = 'v2';
+const ALERT_COOLDOWN_MS = 6 * 3600_000;
 // Hanya jenis pengadaan ini yang dipantau (pisahkan dengan koma; kosongkan untuk semua).
 const PENGADAAN = (process.env.PENGADAAN ?? 'CPNS').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
 
@@ -33,9 +36,11 @@ async function main() {
   await mkdir(DATA_DIR, { recursive: true });
 
   const filterKey = PENGADAAN.join(',');
+  // Naikkan SUMBER_DATA bila cara mengambil/mengenali formasi berubah: run berikutnya jadi baseline diam-diam.
+  const stateKey = `${filterKey}|${SUMBER_DATA}`;
   let state = await readJson(join(STATE_DIR, 'state.json'), null);
   // Snapshot lama dibuat dengan saringan lain: mulai dari baseline baru supaya tidak muncul ribuan "formasi dihapus".
-  if (!state || state.filter !== filterKey) state = { hash: null, updatedAt: null, rows: {}, firstSeen: { ins: {}, ev: {} } };
+  if (!state || state.filter !== stateKey) state = { hash: null, updatedAt: null, rows: {}, firstSeen: { ins: {}, ev: {} } };
   const history = await readJson(join(STATE_DIR, 'changes.json'), []);
 
   const all = await fetchFormasi();
@@ -73,7 +78,7 @@ async function main() {
   const meta = { hash, updatedAt, checkedAt: now, total: raw.length,
     instansiBaru: changes.filter((c) => c.type === 'instansi_baru').map((c) => c.ins) };
   await writeFile(join(DATA_DIR, 'meta.json'), JSON.stringify(meta));
-  await writeFile(join(STATE_DIR, 'state.json'), JSON.stringify({ hash, updatedAt, rows: curr, firstSeen, filter: filterKey }));
+  await writeFile(join(STATE_DIR, 'state.json'), JSON.stringify({ hash, updatedAt, rows: curr, firstSeen, filter: stateKey }));
   await writeFile(join(STATE_DIR, 'changes.json'), JSON.stringify(allHistory));
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
 
@@ -97,10 +102,26 @@ async function main() {
     });
     if (text) await telegram(text);
   }
+
+  // Pulih setelah gagal: kabari sekali, lalu reset penanda error.
+  const alertFile = join(STATE_DIR, 'alert.json');
+  if (await readJson(alertFile, null)) {
+    await rm(alertFile, { force: true });
+    await telegram(`✅ Pemantau SSCASN pulih: ${raw.length.toLocaleString('id-ID')} formasi terbaca lagi.`).catch(() => {});
+  }
 }
 
 main().catch(async (e) => {
   console.error(e);
-  await telegram(`⚠️ Pemantau SSCASN gagal: ${e.message}`).catch(() => {});
+  // Satu pesan per rangkaian kegagalan (ulang tiap 6 jam), bukan tiap 15 menit.
+  try {
+    const alertFile = join(STATE_DIR, 'alert.json');
+    const last = await readJson(alertFile, null);
+    if (!last || Date.now() - last.at > ALERT_COOLDOWN_MS) {
+      await mkdir(STATE_DIR, { recursive: true });
+      await writeFile(alertFile, JSON.stringify({ at: Date.now() }));
+      await telegram(`⚠️ Pemantau SSCASN gagal: ${e.message}\nKegagalan berikutnya tidak dikabarkan lagi sampai pulih (atau 6 jam).`);
+    }
+  } catch {}
   process.exit(1);
 });
