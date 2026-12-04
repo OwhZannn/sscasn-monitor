@@ -423,7 +423,47 @@ function openDetail(it) {
   const sync = () => { bmBtn.textContent = S.bm.has(it.id) ? 'Hapus dari simpanan' : 'Simpan formasi'; };
   sync();
   bmBtn.onclick = () => { toggleBookmark(it.id); sync(); };
+  renderPast(it);
   $('detail').showModal();
+}
+
+/* ---- jejak SKD 2024 untuk jabatan yang sama di instansi yang sama ---- */
+
+let skdPromise = null;
+function loadSkd() {
+  skdPromise ??= fetch('data/skd2024.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return skdPromise;
+}
+
+async function renderPast(it) {
+  const box = $('d-past');
+  box.hidden = true;
+  const d = await loadSkd();
+  if (!d || $('d-jab').textContent !== it.jab) return;
+  const F = d.fields, D = d.dict;
+  const col = (r, k) => r[F.indexOf(k)];
+  const jab = norm(it.jab);   // 2026 memakai huruf judul, PDF 2024 huruf kapital
+  const rows = d.rows.filter((r) => d.ins26[col(r, 'ins')] === it.ins && norm(D.jab[col(r, 'jab')]) === jab);
+  if (!rows.length) return;
+  const amb = [], max = [];
+  let q = 0, n = 0, kosong = 0;
+  for (const r of rows) {
+    const s = col(r, 's'), pl = col(r, 'pl'), integ = col(r, 'integ');
+    const a = integ ? (s.length ? s[s.length - 1] : null) : (pl > 0 ? s[pl - 1] : null);
+    if (a == null) kosong++; else amb.push(a);
+    if (col(r, 'max') != null) max.push(col(r, 'max'));
+    q += col(r, 'q'); if (!integ) n += col(r, 'n');
+  }
+  amb.sort((a, b) => a - b);
+  const med = amb.length ? amb[amb.length >> 1] : null;
+  const short = d.insShort[col(rows[0], 'ins')];
+  box.innerHTML = `
+    <h3 class="detail__sub" id="d-past-title">Jejak SKD 2024</h3>
+    <p>${esc(it.jab)} di ${esc(short)} 2024: <b>${fmt(rows.length)}</b> formasi, kuota ${fmt(q)}${n ? `, ${fmt(n)} pelamar (${fmt(Math.round(n / Math.max(1, q)))} per kursi)` : ''}.
+    ${med != null ? `Ambang aman median <b>${fmt(med)}</b> (rentang ${fmt(amb[0])}–${fmt(amb[amb.length - 1])}), nilai tertinggi ${fmt(Math.max(...max))}.` : ''}
+    ${kosong ? `<b>${fmt(kosong)}</b> formasi tanpa peserta SKB.` : ''}</p>
+    <a class="link" href="skd.html#${new URLSearchParams({ q: D.jab[col(rows[0], 'jab')], ins: short })}">Lihat rincian nilai 2024 ${icon('arrow')}</a>`;
+  box.hidden = false;
 }
 
 /* ---- pemilih jurusan ---- */
@@ -726,8 +766,15 @@ async function init() {
     $('rows').innerHTML = `<div class="empty"><b>Data formasi belum tersedia</b>Jalankan scraper sekali (<code>node scraper/index.js</code>) untuk membuat web/data/formasi.json. (${esc(e.message)})</div>`;
     return;
   }
-  // Tautan langsung ke satu formasi: #f=<id formasi>
-  const fid = new URLSearchParams(location.hash.slice(1)).get('f');
+  // Tautan langsung: #f=<id formasi>, atau dari halaman SKD 2024: #q=<jabatan>&ins=<instansi>
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('q') || hp.get('ins')) {
+    S.filters.q = hp.get('q') || ''; $('f-q').value = S.filters.q;
+    S.filters.ins = hp.get('ins') || '';
+    renderFilters(); rerender();
+    $('results').scrollIntoView({ block: 'start' });
+  }
+  const fid = hp.get('f');
   const target = fid && S.items.find((x) => x.id === fid);
   if (target) openDetail(target);
 

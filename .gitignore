@@ -8,3 +8,7 @@ scraper/state/
 service-account*.json
 .env
 .env.*
+
+# PDF hasil SKD berisi nama peserta: jangan di-commit
+*.pdf
+skd_raw.json

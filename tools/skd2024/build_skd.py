@@ -1,0 +1,126 @@
+"""Build web/data/skd2024.json from parsed SKD 2024 data. Aggregates only: no names, no participant numbers.
+
+usage: python -I build_skd.py skd_raw.json OUT.json
+"""
+import sys, re, json
+from collections import defaultdict
+
+PG = {'twk': 65, 'tiu': 80, 'tkp': 166}   # passing grade formasi UMUM 2024 (KepmenPANRB 321/2024)
+INS26 = {
+    'Kementerian Lingkungan Hidup dan Kehutanan': 'Kementerian Kehutanan',
+    'Kementerian Pendidikan, Kebudayaan, Riset dan Teknologi': 'Kementerian Pendidikan Dasar dan Menengah',
+    'Kementerian Koperasi dan Usaha Kecil dan Menengah': 'Kementerian Koperasi',
+    'Kementerian Pertanian': 'Kementerian Pertanian',
+    'Badan Intelijen Negara': 'Badan Intelijen Negara',
+    'Badan Pemeriksa Keuangan': 'Badan Pemeriksa Keuangan',
+}
+SHORT = {
+    'Kementerian Lingkungan Hidup dan Kehutanan': 'KLHK',
+    'Kementerian Pendidikan, Kebudayaan, Riset dan Teknologi': 'Kemendikbudristek',
+    'Kementerian Koperasi dan Usaha Kecil dan Menengah': 'Kemenkop UKM',
+    'Kementerian Pertanian': 'Kementan',
+    'Badan Intelijen Negara': 'BIN',
+    'Badan Pemeriksa Keuangan': 'BPK',
+}
+
+def norm(s):
+    s = s.upper()
+    s = re.sub(r'\b([SD])-\s+(\d|I|V)', r'\1-\2', s)
+    s = re.sub(r'\s+', ' ', s).strip()
+    return s
+
+JEN = r'(?:S-[123]|D-(?:I|II|III|IV)|SMK|SLTA|SMA|SMU|PROFESI)'
+
+def peserta_jur(s):
+    """Applicant's own pendidikan; long names can spill into this column, so cut from the jenjang on."""
+    s = norm(s)
+    m = re.search(rf'(?:^|\s)((?:{JEN}|DOKTER|SPMA|SEKOLAH|PENDIDIKAN PROFESI)\b.*)$', s)
+    return m.group(1) if m else s
+
+def items(ped):
+    """'D-IV/S-1 SISTEM INFORMASI/ S-1 HUKUM' -> ['D-IV SISTEM INFORMASI','S-1 SISTEM INFORMASI','S-1 HUKUM']"""
+    out = []
+    for part in re.split(r'/\s+', norm(ped)):
+        part = part.strip(' /')
+        m = re.match(rf'^((?:{JEN}/)+{JEN})\s+(.*)$', part)
+        if m:
+            for j in m.group(1).split('/'):
+                out.append(f'{j} {m.group(2)}')
+        elif part:
+            out.append(part)
+    return out
+
+def short_lok(lok, ins):
+    parts = [p.strip() for p in lok.split('|') if p.strip()]
+    if parts and parts[0].upper().startswith(ins.upper()[:20]):
+        parts = parts[1:]
+    return ' · '.join(parts[-2:]) if parts else lok
+
+class Dict:
+    def __init__(self): self.list, self.idx = [], {}
+    def add(self, k):
+        if k not in self.idx:
+            self.idx[k] = len(self.list); self.list.append(k)
+        return self.idx[k]
+
+def main(src, out):
+    F = json.load(open(src))
+    d = {k: Dict() for k in ('ins', 'jab', 'lok', 'jf', 'jur')}
+    psets, pidx = [], {}
+    rows = []
+    for f in F:
+        integ = f['integ']
+        rs = f['rows']
+        pl = [r for r in rs if r['ket'].startswith('P/L')]
+        if integ:
+            ranked = [r for r in rs if isinstance(r['tot'], int)]           # all are SKB participants
+            pgpass = ranked
+        else:
+            pgpass = [r for r in rs if r['ket'] in ('P', 'P/L')]
+            ranked = pgpass
+        s = sorted((r['tot'] for r in ranked), reverse=True)
+        hadir = sum(1 for r in rs if r['ket'] != 'TH')
+        mx = max((r['tot'] for r in rs if isinstance(r['tot'], int)), default=None)
+        # which passing grade the TL group failed (UMUM only; other jenis use other rules)
+        fail = [0, 0, 0]
+        if not integ and f['jf'] == 'UMUM':
+            for r in rs:
+                if r['ket'] == 'TL' and None not in (r['twk'], r['tiu'], r['tkp']):
+                    fail[0] += r['twk'] < PG['twk']; fail[1] += r['tiu'] < PG['tiu']; fail[2] += r['tkp'] < PG['tkp']
+        # weakest subtest scores among those who made it (SKB for SKD files, lulus akhir for BIN)
+        sub = [min(r[k] for r in pl) if pl else None for k in ('twk', 'tiu', 'tkp')]
+        # per jurusan of applicants: [jur, pelamar, lolos PG, P/L]
+        jb = defaultdict(lambda: [0, 0, 0])
+        for r in rs:
+            j = peserta_jur(r['ped']) if r['ped'] else '?'
+            jb[j][0] += 1
+            jb[j][1] += (r['ket'] in ('P', 'P/L')) or integ
+            jb[j][2] += r['ket'].startswith('P/L')
+        jr = sorted(([d['jur'].add(k), *v] for k, v in jb.items()), key=lambda x: (-x[3], -x[1]))
+        its = tuple(sorted(d['jur'].add(i) for i in items(f['ped'])))
+        if its not in pidx:
+            pidx[its] = len(psets); psets.append(list(its))
+        y23 = sum(1 for r in pl if r.get('th') == 2023)
+        rows.append([
+            d['ins'].add(f['ins']), d['jab'].add(f['jab']), d['lok'].add(short_lok(f['lok'], f['ins'])),
+            d['jf'].add(f['jf']), f['kuota'], pidx[its],
+            len(rs), hadir, len(pgpass) if not integ else None, len(pl), mx,
+            s, jr, sub, fail, y23, 1 if integ else 0,
+        ])
+    data = {
+        'v': 1,
+        'tahun': 2024,
+        'pg': PG,
+        'fields': ['ins', 'jab', 'lok', 'jf', 'q', 'ps', 'n', 'hadir', 'pg', 'pl', 'max',
+                   's', 'jr', 'sub', 'fail', 'y23', 'integ'],
+        'dict': {k: v.list for k, v in d.items()},
+        'insShort': [SHORT.get(n, n) for n in d['ins'].list],
+        'ins26': [INS26.get(n) for n in d['ins'].list],
+        'psets': psets,
+        'rows': rows,
+    }
+    json.dump(data, open(out, 'w'), separators=(',', ':'), ensure_ascii=False)
+    print(f"{len(rows)} formasi, {len(d['jur'].list)} jurusan, {len(psets)} set pendidikan")
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])

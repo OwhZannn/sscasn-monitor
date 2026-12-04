@@ -26,6 +26,7 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 17a8 8 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
   </defs>
 </svg>
@@ -33,6 +34,10 @@
 <header class="top">
   <div class="top__inner">
     <a class="mark" href="#top" aria-label="Pantau Formasi CASN, ke atas">PANTAU <i>/</i> FORMASI</a>
+    <nav class="tabs-top tabs-top--wide" aria-label="Halaman">
+      <a href="index.html" aria-current="page">Formasi 2026</a>
+      <a href="skd.html">Nilai SKD 2024</a>
+    </nav>
     <div class="top__tools">
       <p class="live" id="live" aria-live="polite"><span class="live__dot"></span><span id="live-text">Memuat data…</span></p>
       <div class="bell">
@@ -164,6 +169,7 @@
   <button data-nav="results"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Formasi</button>
   <button data-nav="summary-panel"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Ringkasan</button>
   <button data-nav="saved"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg>Disimpan</button>
+  <a href="skd.html"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>SKD 2024</a>
 </nav>
 
 <dialog class="picker" id="picker" aria-labelledby="picker-title">
@@ -199,6 +205,7 @@
     <dl class="facts" id="d-facts"></dl>
     <h3 class="detail__sub">Jurusan yang diterima <span id="d-pool"></span></h3>
     <ul class="jurusan" id="d-jurusan"></ul>
+    <section class="past" id="d-past" hidden aria-labelledby="d-past-title"></section>
     <div class="detail__actions">
       <button class="btn btn--primary" id="d-bm">Simpan formasi</button>
       <a class="btn btn--secondary" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener noreferrer">Buka di portal SSCASN</a>

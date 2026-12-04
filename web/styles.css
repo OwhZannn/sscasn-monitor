@@ -111,6 +111,20 @@ button, input, select { font: inherit; color: inherit; }
 .bell__list time, .log time { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
 .bell__empty { padding: 18px 20px; color: var(--ink-2); font-size: 14px; list-style: none; }
 
+/* ---------- tab halaman di bilah atas ---------- */
+.tabs-top { display: flex; gap: 4px; padding: 4px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: var(--shadow); }
+.tabs-top a { padding: 9px 18px; border-radius: var(--r-ctl); font-size: 15px; font-weight: 500; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.tabs-top a:hover { color: var(--ink); }
+.tabs-top a[aria-current="page"] { background: var(--sage); color: #fff; }
+
+/* ---------- jejak SKD 2024 di detail formasi ---------- */
+.past { margin-top: 26px; padding: 18px 20px; border-radius: 18px; background: var(--ivory); }
+.past .detail__sub { margin-bottom: 8px; }
+.past p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
+.past p b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.past .link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; text-decoration: none; }
+.past .link .ico { width: 16px; height: 16px; }
+
 /* ---------- halaman ---------- */
 .page { max-width: 1760px; margin: 0 auto; padding: 14px 32px 32px; display: flex; flex-direction: column; gap: var(--gap); }
 
@@ -417,6 +431,9 @@ code { font-size: .9em; background: var(--ivory); padding: 1px 6px; border-radiu
   .legend__note { display: none; }
 }
 @media (max-width: 1080px) {
+  .live { white-space: nowrap; }
+  .top:has(.tabs-top) #live-text { display: none; }
+  .top:has(.tabs-top) .live { padding: 12px; }
   .hero { grid-template-columns: 1fr; }
   .layout { grid-template-columns: 1fr; grid-template-areas: "rail" "results" "side"; grid-template-rows: auto; }
   .rail { grid-template-columns: 1fr; }
@@ -431,6 +448,8 @@ code { font-size: .9em; background: var(--ivory); padding: 1px 6px; border-radiu
   .top__tools { gap: 8px; min-width: 0; }
   .mark { letter-spacing: .18em; font-size: 13px; min-width: 0; }
   .hide-s { display: none; }
+  .tabs-top--wide { display: none; }
+  .tabs-top a { padding: 8px 12px; font-size: 13px; }
   #auth-btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
   .live { padding: 0; background: none; box-shadow: none; }
   .live #live-text { display: none; }
@@ -481,17 +500,18 @@ code { font-size: .9em; background: var(--ivory); padding: 1px 6px; border-radiu
   .toast { bottom: calc(104px + env(safe-area-inset-bottom)); }
 
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
     position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
     padding: 8px 6px; border-radius: 24px;
     background: rgb(250 247 243 / .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow-lift);
   }
-  .bottom-nav button {
-    position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  .bottom-nav button, .bottom-nav a {
+    position: relative; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
     padding: 6px 4px 10px; border: 0; background: none; color: var(--ink-2); font-size: 13px; cursor: pointer;
   }
   .bottom-nav .ico { width: 22px; height: 22px; }
+  .bottom-nav a[aria-current="page"] { color: var(--sage-deep); font-weight: 500; }
   .bottom-nav button[aria-current="true"] { color: var(--sage-deep); font-weight: 500; }
   .bottom-nav button[aria-current="true"] .ico { fill: var(--moss); stroke: var(--sage-deep); }
   .bottom-nav button[aria-current="true"]::after { content: ''; position: absolute; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--sage); }

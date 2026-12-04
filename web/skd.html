@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nilai SKD 2024 · Pantau Formasi CASN</title>
+<meta name="theme-color" content="#F4EFE8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="skd.css">
+</head>
+<body class="skd">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21h16M6 21V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v16M15 9h3a1 1 0 0 1 1 1v11M9 8h2M9 12h2M9 16h2"/></symbol>
+    <symbol id="i-case" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5M21 9.5V15"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top__inner">
+    <a class="mark" href="index.html" aria-label="Pantau Formasi CASN, ke formasi 2026">PANTAU <i>/</i> FORMASI</a>
+    <nav class="tabs-top" aria-label="Halaman">
+      <a href="index.html">Formasi 2026</a>
+      <a href="skd.html" aria-current="page">Nilai SKD 2024</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page" id="top">
+  <section class="hero card skd-hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow" id="hero-title">Nilai SKD Anda</p>
+      <div class="score-in" id="score-in">
+        <label><span>TWK</span><input id="s-twk" type="number" inputmode="numeric" min="0" max="150" placeholder="—"></label>
+        <label><span>TIU</span><input id="s-tiu" type="number" inputmode="numeric" min="0" max="175" placeholder="—"></label>
+        <label><span>TKP</span><input id="s-tkp" type="number" inputmode="numeric" min="0" max="225" placeholder="—"></label>
+        <label class="score-in__total"><span>Total</span><input id="s-tot" type="number" inputmode="numeric" min="0" max="550" placeholder="—"></label>
+      </div>
+      <p class="hero__lede" id="hero-lede">Isi nilai tryout atau target Anda. Setiap formasi 2024 lalu ditandai: masuk SKB atau tidak, kalau nilai itu dipakai tahun lalu.</p>
+      <p class="pg-note" id="pg-note" hidden></p>
+    </div>
+    <article class="verdict" id="verdict" aria-live="polite"></article>
+  </section>
+
+  <section class="insights" id="insights" aria-label="Temuan dari data 2024"></section>
+
+  <div class="layout">
+    <aside class="rail">
+      <section class="filters card" aria-labelledby="flt-title">
+        <p class="eyebrow" id="flt-title">Saring formasi 2024</p>
+        <div class="search">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="sr-only" for="f-q">Cari jabatan, lokasi, atau jurusan</label>
+          <input id="f-q" type="search" placeholder="Cari jabatan atau lokasi…">
+          <button class="search__more" id="f-more" aria-expanded="true" aria-controls="f-adv" aria-label="Saringan lain">
+            <svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>
+            <span class="search__badge" id="f-count" hidden></span>
+          </button>
+        </div>
+        <div class="adv" id="f-adv">
+          <label class="f"><span>Instansi</span><select id="f-ins"></select></label>
+          <label class="f"><span>Jenis formasi</span><select id="f-jf"></select></label>
+          <label class="f"><span>Jenjang</span><select id="f-jen"></select></label>
+          <div class="toggles">
+            <label class="switch"><input type="checkbox" role="switch" id="f-mine"><span class="switch__track" aria-hidden="true"></span><span>Hanya yang menerima <b id="mine-name"></b></span></label>
+            <label class="switch"><input type="checkbox" role="switch" id="f-nol"><span class="switch__track" aria-hidden="true"></span>Sembunyikan formasi tanpa pelamar</label>
+          </div>
+        </div>
+      </section>
+      <section class="legend card" aria-labelledby="key-title">
+        <p class="eyebrow" id="key-title">Cara membaca garis nilai</p>
+        <div class="key">
+          <svg viewBox="0 0 220 40" class="strip strip--key" aria-hidden="true">
+            <line class="strip__track" x1="4" x2="216" y1="20" y2="20"/>
+            <rect class="strip__band" x="74" y="14" width="96" height="12" rx="6"/>
+            <line class="strip__aman" x1="130" x2="130" y1="11" y2="29"/>
+            <line class="strip__me" x1="112" x2="112" y1="6" y2="34"/>
+            <circle class="strip__me-dot" cx="112" cy="6" r="4"/>
+          </svg>
+          <dl>
+            <div><dt><i class="sw sw--band"></i>Pita</dt><dd>dari ambang aman sampai nilai tertinggi</dd></div>
+            <div><dt><i class="sw sw--aman"></i>Garis tegak</dt><dd>nilai dalam kuota</dd></div>
+            <div><dt><i class="sw sw--me"></i>Jarum</dt><dd>nilai Anda</dd></div>
+          </dl>
+          <p class="legend__note"><b>Ambang aman</b> adalah nilai terendah peserta berstatus P/L (masuk SKB). <b>Nilai dalam kuota</b> adalah nilai di peringkat ke-[kuota]. Skala 250–500.</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="results card" id="results" aria-labelledby="results-title">
+      <div class="results__head">
+        <div>
+          <p class="eyebrow">Formasi CPNS 2024</p>
+          <h2 id="results-title" class="results__count"></h2>
+        </div>
+      </div>
+      <div class="table" role="table" aria-describedby="results-title">
+        <div class="tr th" role="row">
+          <button role="columnheader" class="sort" data-sort="amb">Ambang</button>
+          <button role="columnheader" class="sort" data-sort="jab">Jabatan &amp; instansi</button>
+          <span role="columnheader" class="sort sort--plain">Garis nilai</span>
+          <button role="columnheader" class="sort num" data-sort="q">Kuota</button>
+          <button role="columnheader" class="sort num" data-sort="kursi">Per kursi</button>
+          <button role="columnheader" class="sort num" data-sort="max">Tertinggi</button>
+        </div>
+        <div id="rows" role="rowgroup"></div>
+        <div class="more" id="more" hidden><button class="btn btn--secondary" id="more-btn">Tampilkan 100 lagi</button></div>
+        <p class="note">Sumber: rekap hasil SKD CPNS 2024 dari enam instansi (PDF Panselnas). BIN hanya merilis hasil integrasi SKD dan SKB, jadi jumlah pelamarnya tidak diketahui. Hasil 2024 tidak menjamin hasil 2026: kuota, pelamar, dan jurusan bisa berubah.</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel card" id="summary-panel" aria-labelledby="sum-title">
+        <div class="panel__head"><p class="eyebrow" id="sum-title">Ringkasan 2024</p></div>
+        <div class="seg" role="tablist" aria-labelledby="sum-title">
+          <button role="tab" aria-selected="true" data-group="ins"><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg>Instansi</button>
+          <button role="tab" aria-selected="false" data-group="jab"><svg class="ico" aria-hidden="true"><use href="#i-case"/></svg>Jabatan</button>
+          <button role="tab" aria-selected="false" data-group="jur"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg>Jurusan</button>
+        </div>
+        <p class="summary__hint" id="summary-hint"></p>
+        <ol class="summary" id="summary"></ol>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi">
+  <a href="index.html"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>2026</a>
+  <button data-nav="top" aria-current="true"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Nilai</button>
+  <button data-nav="results"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Formasi</button>
+  <button data-nav="summary-panel"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Ringkasan</button>
+</nav>
+
+<dialog class="detail" id="detail" aria-labelledby="d-jab">
+  <div class="detail__inner">
+    <button class="icon-btn detail__close" id="d-close" aria-label="Tutup"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="detail__top">
+      <div class="amb-big" id="d-amb"></div>
+      <div>
+        <p class="eyebrow" id="d-eyebrow"></p>
+        <h2 id="d-jab"></h2>
+        <p class="detail__ins" id="d-ins"></p>
+      </div>
+    </div>
+    <p class="d-status" id="d-status" hidden></p>
+    <dl class="facts" id="d-facts"></dl>
+    <h3 class="detail__sub">Sebaran nilai peserta lolos passing grade</h3>
+    <div class="hist" id="d-hist"></div>
+    <p class="d-sub" id="d-sub"></p>
+    <h3 class="detail__sub">Jurusan pelamar <span id="d-jr-n"></span></h3>
+    <div class="jr" role="table" id="d-jr"></div>
+    <h3 class="detail__sub">Jurusan yang diterima <span id="d-pool"></span></h3>
+    <ul class="jurusan" id="d-jurusan"></ul>
+    <div class="detail__actions">
+      <a class="btn btn--primary" id="d-2026" href="index.html">Cari jabatan ini di formasi 2026 <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</dialog>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script type="module" src="skd.js"></script>
+</body>
+</html>
