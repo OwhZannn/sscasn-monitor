@@ -152,6 +152,41 @@ def detail_rows(lines, integ):
         rows.append(r)
     return rows
 
+def card_rows(page):
+    """Kemenkes integrasi: one card per participant (no table header)."""
+    ws = page.get_text('words')
+    near = lambda a, b: abs(a - b) < 4
+    anchors = sorted((w for w in ws if re.fullmatch(r'\d{17}', w[4]) and w[0] < 120), key=lambda w: w[1])
+    rows = []
+    for i, a in enumerate(anchors):
+        lo, hi = a[1] - 5, (anchors[i + 1][1] - 5 if i + 1 < len(anchors) else 1e9)
+        cw = [w for w in ws if lo <= w[1] < hi]
+        def label_y(t):
+            for w in cw:
+                if w[4] == t:
+                    return (w[1] + w[3]) / 2
+        def val(t, x0, x1):
+            y = label_y(t)
+            if y is None:
+                return None
+            for w in cw:
+                if x0 <= w[0] <= x1 and abs((w[1] + w[3]) / 2 - y) < 4 and re.fullmatch(r'[\d.,]+', w[4]):
+                    return num(w[4])
+        # pendidikan: under the number, or (when long) wrapped in a column to its right
+        lab = {w[5] for w in ws if w[4] in ('Informasi', 'Pendidikan')}
+        ped = ' '.join(w[4] for w in sorted(ws, key=lambda w: (round(w[1]), w[0]))
+                       if 60 <= w[0] < 215 and a[1] - 14 <= w[1] < a[1] + 36 and w[5] not in lab and w is not a)
+        ket = ' '.join(w[4] for w in cw if w[0] > 530 and re.fullmatch(r'[A-Z][A-Z/\-0-9]*', w[4]) and w[4] != 'IPK')
+        rows.append(dict(ped=ped, twk=val('Wawasan', 250, 310), tiu=val('Intelegensi', 250, 310),
+                         tkp=val('Karakteristik', 250, 310), tot=val('Intelegensi', 330, 390), ket=ket, akhir=None))
+    return rows
+
+def rows_of(p, lines, integ):
+    r = detail_rows(lines, integ)
+    if not r and integ and any(l['text'].startswith('Informasi Hasil Integrasi') for l in lines):
+        r = card_rows(p)
+    return r
+
 def parse(path, src):
     d = pymupdf.open(path)
     formasi, cur = [], None
@@ -169,7 +204,7 @@ def parse(path, src):
                 cur['rekap'] = rekap_row(lines, 10 if cur['integ'] else 14)
                 cur['wantRekap'] = cur['rekap'] is None
             elif cur is not None and not is_rekap:
-                cur['rows'].extend(detail_rows(lines, cur['integ']))
+                cur['rows'].extend(rows_of(p, lines, cur['integ']))
             continue
         key = (h['jab'], h['lok'], h['jf'])
         if is_rekap:
@@ -182,7 +217,7 @@ def parse(path, src):
             if cur is None or (cur['jab'], cur['lok'], cur['jf']) != key:
                 cur = dict(src=src, integ=integ, page=pno + 1, **h, rekap=None, rows=[])
                 formasi.append(cur)
-            cur['rows'].extend(detail_rows(lines, integ))
+            cur['rows'].extend(rows_of(p, lines, integ))
     return formasi
 
 if __name__ == '__main__':

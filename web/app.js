@@ -1,6 +1,7 @@
 import { norm, parsePendidikan, SEMUA_JURUSAN } from './pendidikan.js';
 import { percentileScores, label, poolSize, POOL_LUAS } from './score.js';
 import { firebaseConfig } from './firebase-config.js';
+import { buildEstimator, savedScore, P_AMAN } from './aman.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
 const BARU_MS = 3 * 864e5;
@@ -38,6 +39,8 @@ const S = {
   filtered: [],
   mineIds: new Set(),
   fb: null,
+  est: null,          // perkiraan nilai aman dari SKD 2024, terisi setelah skd2024.json dimuat
+  me: savedScore(),   // nilai SKD yang diisi di halaman Nilai SKD 2024
 };
 S.view = S.mine;
 
@@ -90,7 +93,8 @@ function compute() {
     const semuaJurusan = p.includes(semua);
     // "SEMUA JURUSAN" = terbuka untuk seluruh jurusan sejenjang, bukan 1 jurusan.
     const pool = poolSize(p.length, semuaJurusan, S.data.jenjangSize[jenjang]);
-    return { ...r, pool, semuaJurusan, rasio: r.q / pool, luas: pool >= POOL_LUAS || semuaJurusan,
+    const est = S.est ? S.est(r.ins, r.jab, r.jf) : null;
+    return { ...r, est, aman: est ? est.aman : null, pool, semuaJurusan, rasio: r.q / pool, luas: pool >= POOL_LUAS || semuaJurusan,
       only: p.length === 1 && p[0] === target, grup: r.jf === 'UMUM' ? 'UMUM' : r.jf };
   });
   const scores = percentileScores(items);
@@ -113,7 +117,7 @@ function applyFilters() {
     (!f.luas || !it.luas) && (!f.bm || S.bm.has(it.id)) && (!f.label || it.label === f.label) &&
     (!q || `${it.jab} ${it.lok} ${it.ins}`.toLowerCase().includes(q)));
   const { key, dir } = S.sort;
-  const val = (it) => it[key];
+  const val = (it) => it[key] ?? (dir > 0 ? Infinity : -Infinity);
   S.filtered.sort((a, b) => {
     const x = val(a), y = val(b);
     const c = typeof x === 'string' ? x.localeCompare(y, 'id') : x - y;
@@ -215,14 +219,28 @@ function renderRows() {
       <div class="td" role="cell">
         <div class="jab" title="${esc(it.jab)}">${esc(it.jab)}</div>
         <div class="ins"><span>${esc(it.ins)}</span>${it.jf !== 'UMUM' ? `<span class="tag">${esc(it.jf)}</span>` : ''}${S.data.dict.pg.length > 1 ? `<span class="tag">${esc(it.pg)}</span>` : ''}${isBaru(it.ins) ? '<span class="tag tag--baru">Baru</span>' : ''}${it.only ? '<span class="tag">Hanya jurusan ini</span>' : ''}${it.semuaJurusan ? '<span class="tag">Semua jurusan</span>' : ''}</div>
-        <div class="nums-m"><span>Kuota ${fmt(it.q)}</span><span>${it.pool} jurusan</span><span>${fmtRasio(it.rasio)} kursi/jurusan</span></div>
+        <div class="nums-m"><span>Kuota ${fmt(it.q)}</span><span>${it.pool} jurusan</span><span>${fmtRasio(it.rasio)} kursi/jurusan</span>${it.aman != null ? `<span>Nilai aman ≈ <b>${fmt(it.aman)}</b>${S.me != null ? ` · ${vsText(it)}` : ''}</span>` : ''}</div>
       </div>
       <div class="td lok" role="cell" title="${esc(it.lok)}">${esc(it.lok)}</div>
       <div class="td num" role="cell">${fmt(it.q)}</div>
       <div class="td num" role="cell">${fmt(it.pool)}</div>
       <div class="td num" role="cell">${fmtRasio(it.rasio)}</div>
+      <div class="td num aman-c" role="cell">${amanCell(it)}</div>
       <div class="td" role="cell"><button class="star" data-star="${esc(it.id)}" aria-pressed="${S.bm.has(it.id)}" aria-label="${S.bm.has(it.id) ? 'Hapus dari simpanan' : 'Simpan formasi'}"><svg aria-hidden="true"><use href="#i-heart"/></svg></button></div>
     </div>`).join('');
+}
+
+const BASIS = ['', 'jabatan ini di instansi ini', 'jabatan ini di instansi lain', 'jenjang jabatan ini di instansi ini',
+  'jenjang jabatan ini di semua instansi', 'jenis formasi ini', 'semua formasi'];
+const vsText = (it) => (S.me >= it.aman ? 'aman' : `kurang ${fmt(it.aman - S.me)}`);
+
+function amanCell(it) {
+  if (!S.est) return '<span class="aman-c__wait" aria-label="Memuat">·</span>';
+  if (it.aman == null) return '—';
+  const e = it.est;
+  const tip = `Perkiraan dari ${e.n} formasi 2024 (${BASIS[e.level]}). Median ambang ${e.med}.`;
+  const vs = S.me != null ? `<small class="vs vs--${S.me >= it.aman ? 'ok' : 'low'}">${vsText(it)}</small>` : '';
+  return `<b class="${e.level >= 3 ? 'rough' : ''}" title="${esc(tip)}">${e.level >= 3 ? '~' : ''}${fmt(it.aman)}</b>${vs}`;
 }
 
 function options(sel, values, current, allLabel, decorate = (v) => v) {
@@ -440,29 +458,54 @@ async function renderPast(it) {
   box.hidden = true;
   const d = await loadSkd();
   if (!d || $('d-jab').textContent !== it.jab) return;
+  S.est ??= buildEstimator(d);
+  const e = S.est(it.ins, it.jab, it.jf);
   const F = d.fields, D = d.dict;
   const col = (r, k) => r[F.indexOf(k)];
   const jab = norm(it.jab);   // 2026 memakai huruf judul, PDF 2024 huruf kapital
   const rows = d.rows.filter((r) => d.ins26[col(r, 'ins')] === it.ins && norm(D.jab[col(r, 'jab')]) === jab);
-  if (!rows.length) return;
-  const amb = [], max = [];
-  let q = 0, n = 0, kosong = 0;
-  for (const r of rows) {
-    const s = col(r, 's'), pl = col(r, 'pl'), integ = col(r, 'integ');
-    const a = integ ? (s.length ? s[s.length - 1] : null) : (pl > 0 ? s[pl - 1] : null);
-    if (a == null) kosong++; else amb.push(a);
-    if (col(r, 'max') != null) max.push(col(r, 'max'));
-    q += col(r, 'q'); if (!integ) n += col(r, 'n');
+  let html = '';
+  if (e) {
+    const me = S.me;
+    const vs = me == null
+      ? `<a href="skd.html">Isi nilai SKD Anda</a> untuk membandingkan.`
+      : me >= e.aman ? `Nilai Anda <b>${fmt(me)}</b> berada di atas perkiraan ini.`
+        : me >= e.med ? `Nilai Anda <b>${fmt(me)}</b> di atas median, tetapi <b>${fmt(e.aman - me)}</b> poin di bawah perkiraan aman.`
+          : `Nilai Anda <b>${fmt(me)}</b> berada <b>${fmt(e.med - me)}</b> poin di bawah median ambang.`;
+    const dasar = e.level === 1 ? `${fmt(e.n)} formasi ${esc(it.jab)} di ${esc(e.short)} 2024`
+      : `${fmt(e.n)} formasi 2024: ${BASIS[e.level]}${e.level === 2 ? '' : ` (${e.lv.toLowerCase()})`}`;
+    html += `
+    <h3 class="detail__sub" id="d-past-title">Perkiraan nilai aman 2026</h3>
+    <div class="est">
+      <div class="est__big"><span>${e.level >= 3 ? '~' : ''}${fmt(e.aman)}</span><small>nilai aman</small></div>
+      <div>
+        <p>Pada ${Math.round(P_AMAN * 100)}% formasi serupa, ambang masuk SKB ada di bawah nilai ini. Median ambangnya <b>${fmt(e.med)}</b>, rentang ${fmt(e.lo)}–${fmt(e.hi)}.</p>
+        <p class="est__basis">Dasar: ${dasar}.${e.level >= 3 ? ' Belum ada jabatan yang sama di data 2024, jadi perkiraan ini kasar.' : ''}</p>
+        <p>${vs}</p>
+      </div>
+    </div>`;
   }
-  amb.sort((a, b) => a - b);
-  const med = amb.length ? amb[amb.length >> 1] : null;
-  const short = d.insShort[col(rows[0], 'ins')];
-  box.innerHTML = `
-    <h3 class="detail__sub" id="d-past-title">Jejak SKD 2024</h3>
+  if (rows.length) {
+    const amb = [], max = [];
+    let q = 0, n = 0, kosong = 0;
+    for (const r of rows) {
+      const s = col(r, 's'), pl = col(r, 'pl'), integ = col(r, 'integ');
+      const a = integ ? (s.length ? s[s.length - 1] : null) : (pl > 0 ? s[pl - 1] : null);
+      if (a == null) kosong++; else amb.push(a);
+      if (col(r, 'max') != null) max.push(col(r, 'max'));
+      q += col(r, 'q'); if (!integ) n += col(r, 'n');
+    }
+    amb.sort((a, b) => a - b);
+    const short = d.insShort[col(rows[0], 'ins')];
+    html += `
+    <h3 class="detail__sub">Jejak SKD 2024</h3>
     <p>${esc(it.jab)} di ${esc(short)} 2024: <b>${fmt(rows.length)}</b> formasi, kuota ${fmt(q)}${n ? `, ${fmt(n)} pelamar (${fmt(Math.round(n / Math.max(1, q)))} per kursi)` : ''}.
-    ${med != null ? `Ambang aman median <b>${fmt(med)}</b> (rentang ${fmt(amb[0])}–${fmt(amb[amb.length - 1])}), nilai tertinggi ${fmt(Math.max(...max))}.` : ''}
+    ${amb.length ? `Ambang terendah ${fmt(amb[0])}, tertinggi ${fmt(amb[amb.length - 1])}; nilai SKD tertinggi ${fmt(Math.max(...max))}.` : ''}
     ${kosong ? `<b>${fmt(kosong)}</b> formasi tanpa peserta SKB.` : ''}</p>
     <a class="link" href="skd.html#${new URLSearchParams({ q: D.jab[col(rows[0], 'jab')], ins: short })}">Lihat rincian nilai 2024 ${icon('arrow')}</a>`;
+  }
+  if (!html) return;
+  box.innerHTML = html;
   box.hidden = false;
 }
 
@@ -515,9 +558,9 @@ function pickIndex(i) {
 /* ---- CSV ---- */
 
 function exportCsv() {
-  const head = ['Skor', 'Label', 'Jabatan', 'Instansi', 'Lokasi', 'Jenis formasi', 'Pengadaan', 'Seleksi', 'Kuota', 'Jurusan diterima', 'Kursi per jurusan', 'ID formasi'];
+  const head = ['Skor', 'Label', 'Jabatan', 'Instansi', 'Lokasi', 'Jenis formasi', 'Pengadaan', 'Seleksi', 'Kuota', 'Jurusan diterima', 'Kursi per jurusan', 'Perkiraan nilai aman', 'Median ambang 2024', 'Dasar perkiraan', 'ID formasi'];
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = S.filtered.map((it) => [it.skor, it.label, it.jab, it.ins, it.lok, it.jf, it.pg, it.ev, it.q, it.pool, fmtRasio(it.rasio), it.id].map(cell).join(';'));
+  const lines = S.filtered.map((it) => [it.skor, it.label, it.jab, it.ins, it.lok, it.jf, it.pg, it.ev, it.q, it.pool, fmtRasio(it.rasio), it.aman, it.est?.med, it.est ? `${it.est.n} formasi: ${BASIS[it.est.level]}` : '', it.id].map(cell).join(';'));
   const blob = new Blob(['﻿' + [head.map(cell).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `formasi-${S.view.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv` });
   a.click();
@@ -640,7 +683,7 @@ function bind() {
 
   document.querySelectorAll('.sort').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.sort;
-    S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: ['jab', 'lok'].includes(k) ? 1 : -1 };
+    S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: ['jab', 'lok', 'aman'].includes(k) ? 1 : -1 };
     rerender();
   }));
 
@@ -777,6 +820,13 @@ async function init() {
   const fid = hp.get('f');
   const target = fid && S.items.find((x) => x.id === fid);
   if (target) openDetail(target);
+
+  loadSkd().then((d) => {
+    if (!d) return;
+    S.est = buildEstimator(d);
+    compute(); renderTable();
+  });
+  addEventListener('storage', (e) => { if (e.key === 'sscasn.skd') { S.me = savedScore(); renderTable(); } });
 
   if (firebaseConfig) startFirebase().catch((e) => { toast(`${e.message}. Dashboard memakai pengecekan berkala.`, 'Firebase gagal dimuat', false); startPolling(); });
   else startPolling();

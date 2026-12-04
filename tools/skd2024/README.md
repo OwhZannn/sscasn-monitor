@@ -9,14 +9,31 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
 ```
 
 - `parse_skd.py` membaca halaman rekap (kuota, peserta, hadir, lolos PG, nilai tertinggi) dan halaman rincian
-  (TWK, TIU, TKP, total, keterangan, jurusan tiap peserta). Halaman rekap BIN berformat integrasi SKD+SKB.
+  (TWK, TIU, TKP, total, keterangan, jurusan tiap peserta). Berkas integrasi SKD+SKB (BIN, BPS, MA: tabel; Kemenkes: satu kartu per peserta) juga dibaca.
 - `build_skd.py` hanya menyimpan angka per formasi dan per jurusan. **Nama dan nomor peserta tidak pernah disimpan.**
   Jangan commit PDF atau `skd_raw.json`.
 - Keterangan: P/L = lolos passing grade dan masuk SKB; P = lolos passing grade tetapi kalah peringkat;
-  TL = tidak lolos passing grade; TH = tidak hadir. Pada BIN, P/L = lulus akhir.
+  TL = tidak lolos passing grade; TH = tidak hadir. Pada berkas integrasi, P/L (termasuk P/L-U3, P/L-E1, dst.) = lulus akhir, dan semua barisnya adalah peserta SKB.
 - Ambang aman = nilai terendah peserta P/L. Nilai dalam kuota = nilai di peringkat ke-[kuota].
 - Pemeriksaan 4 Des 2026: 4.182 formasi dari 6 PDF; jumlah peserta, jumlah P/L, dan nilai tertinggi hasil
-  rincian cocok 100% dengan halaman rekap.
+  rincian cocok 100% dengan halaman rekap. Tambahan integrasi: BPS 196 dan MA 37 formasi (cocok 100%),
+  Kemenkes 2.697 formasi (2.695 cocok; 2 formasi berkunci kembar tergabung). Total 7.112 formasi.
+
+## Perkiraan nilai aman 2026 (`web/aman.js`)
+
+Untuk tiap formasi 2026 dicari kelompok formasi 2024 yang paling mirip (instansi + jabatan + jenis formasi,
+lalu jabatan lintas instansi, lalu jenjang jabatan, lalu jenis formasi). Nilai aman = persentil ke-85 ambang
+kelompok itu. Uji silang leave-one-out pada 5.132 formasi 2024 yang punya ambang:
+
+| | MAE median | nilai aman ≥ ambang |
+|---|---|---|
+| median global saja | 25,4 | – |
+| penaksir bertingkat | 22,8 | 81% |
+| instansi disembunyikan (meniru instansi tanpa data 2024) | 24,6 | 82% |
+
+Satker atau unit kerja hampir tidak menambah ketepatan. Ambang di satker dan jabatan yang sama masih
+menyebar sekitar ±16 poin. Faktor terkuat adalah jumlah pelamar per kursi, yang tidak diumumkan portal
+sebelum SKD.
 
 Menambah instansi: jalankan ulang kedua skrip dengan semua PDF, lalu tambahkan nama instansinya ke `INS26`
 (nama instansi di data 2026) dan `SHORT` (singkatan) di `build_skd.py`.

@@ -137,11 +137,12 @@
           <button role="columnheader" class="sort num" data-sort="q">Kuota</button>
           <button role="columnheader" class="sort num" data-sort="pool">Jurusan</button>
           <button role="columnheader" class="sort num" data-sort="rasio">Kursi/jurusan</button>
+          <button role="columnheader" class="sort num" data-sort="aman" title="Perkiraan nilai SKD aman, dari ambang formasi serupa di 2024">Aman</button>
           <span role="columnheader" class="sr-only">Simpan</span>
         </div>
         <div id="rows" role="rowgroup"></div>
         <div class="more" id="more" hidden><button class="btn btn--secondary" id="more-btn">Tampilkan 100 lagi</button></div>
-        <p class="note">Skor membandingkan kuota dengan jumlah jurusan yang boleh mendaftar, terhadap formasi lain yang menerima jurusan ini. Skor bukan peluang lulus: jumlah pelamar dan nilai SKD tidak diketahui.</p>
+        <p class="note">Skor membandingkan kuota dengan jumlah jurusan yang boleh mendaftar, terhadap formasi lain yang menerima jurusan ini. Skor bukan peluang lulus: jumlah pelamar dan nilai SKD tidak diketahui. Nilai aman adalah perkiraan dari ambang SKD formasi serupa di 2024 (persentil ke-85); tanda ~ berarti belum ada jabatan yang sama di data 2024.</p>
       </div>
     </section>
 
@@ -203,9 +204,9 @@
       </div>
     </div>
     <dl class="facts" id="d-facts"></dl>
+    <section class="past" id="d-past" hidden aria-labelledby="d-past-title"></section>
     <h3 class="detail__sub">Jurusan yang diterima <span id="d-pool"></span></h3>
     <ul class="jurusan" id="d-jurusan"></ul>
-    <section class="past" id="d-past" hidden aria-labelledby="d-past-title"></section>
     <div class="detail__actions">
       <button class="btn btn--primary" id="d-bm">Simpan formasi</button>
       <a class="btn btn--secondary" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener noreferrer">Buka di portal SSCASN</a>

@@ -13,6 +13,9 @@ INS26 = {
     'Kementerian Pertanian': 'Kementerian Pertanian',
     'Badan Intelijen Negara': 'Badan Intelijen Negara',
     'Badan Pemeriksa Keuangan': 'Badan Pemeriksa Keuangan',
+    'Badan Pusat Statistik': 'Badan Pusat Statistik',
+    'Mahkamah Agung RI': 'Mahkamah Agung RI',
+    'Kementerian Kesehatan': 'Kementerian Kesehatan',
 }
 SHORT = {
     'Kementerian Lingkungan Hidup dan Kehutanan': 'KLHK',
@@ -21,6 +24,9 @@ SHORT = {
     'Kementerian Pertanian': 'Kementan',
     'Badan Intelijen Negara': 'BIN',
     'Badan Pemeriksa Keuangan': 'BPK',
+    'Badan Pusat Statistik': 'BPS',
+    'Mahkamah Agung RI': 'MA',
+    'Kementerian Kesehatan': 'Kemenkes',
 }
 
 def norm(s):
