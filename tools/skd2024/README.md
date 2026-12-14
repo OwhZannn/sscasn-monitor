@@ -17,7 +17,15 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
 - Ambang aman = nilai terendah peserta P/L. Nilai dalam kuota = nilai di peringkat ke-[kuota].
 - Pemeriksaan 4 Des 2026: 4.182 formasi dari 6 PDF; jumlah peserta, jumlah P/L, dan nilai tertinggi hasil
   rincian cocok 100% dengan halaman rekap. Tambahan integrasi: BPS 196 dan MA 37 formasi (cocok 100%),
-  Kemenkes 2.697 formasi (2.695 cocok; 2 formasi berkunci kembar tergabung). Total 7.112 formasi.
+  Kemenkes 2.697 formasi (2.695 cocok; 2 formasi berkunci kembar tergabung).
+- 14 Des 2026: PDF Kemdikbudristek "(extract)" (halaman 14.022–17.792 saja) diganti file lengkap dari
+  `casn.kemendikdasmen.go.id/s3/unduh?bn=renada2024&fn=Hasil+Seleksi+Kompetensi+Dasar+%28SKD%29+Seleksi+Penerimaan+CPNS+Kemdikbudristek+TA+2024.pdf`
+  (17.798 halaman, 7.934 formasi, kuota 12.843; peserta, P/L, dan nilai tertinggi cocok 100% dengan rekap).
+  `build_skd.py` hanya menyimpan formasi yang menerima SLTA sampai S-1 (1.606 formasi). Formasi khusus
+  S-2/S-3/spesialis (dosen) dibuang. Instansinya dipecah per unit eselon I:
+  PTN → Kemendiktisaintek, Ditjen Kebudayaan → Kementerian Kebudayaan, lainnya → Kemendikdasmen.
+- mahkamahagung.go.id kini menolak unduhan otomatis (403). Baris MA dibawa dari build sebelumnya:
+  `build_skd.py RAW.json OUT.json --carry OLD_OUT.json "Mahkamah Agung RI"`. Total 7.418 formasi.
 
 ## Perkiraan nilai aman 2026 (`web/aman.js`)
 

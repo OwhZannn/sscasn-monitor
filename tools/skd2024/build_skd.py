@@ -1,14 +1,21 @@
 """Build web/data/skd2024.json from parsed SKD 2024 data. Aggregates only: no names, no participant numbers.
 
-usage: python -I build_skd.py skd_raw.json OUT.json
+usage: python -I build_skd.py skd_raw.json OUT.json [--carry OLD.json "Nama instansi" ...]
+
+--carry copies the rows of the named instansi from an earlier OUT.json, for sources that can no
+longer be downloaded (mahkamahagung.go.id has blocked automated downloads since Dec 2026).
 """
 import sys, re, json
 from collections import defaultdict
 
 PG = {'twk': 65, 'tiu': 80, 'tkp': 166}   # passing grade formasi UMUM 2024 (KepmenPANRB 321/2024)
+KDB = 'Kementerian Pendidikan, Kebudayaan, Riset dan Teknologi'
 INS26 = {
     'Kementerian Lingkungan Hidup dan Kehutanan': 'Kementerian Kehutanan',
-    'Kementerian Pendidikan, Kebudayaan, Riset dan Teknologi': 'Kementerian Pendidikan Dasar dan Menengah',
+    # Kemdikbudristek 2024 dipecah per unit (lihat split_ins): PTN -> Kemendiktisaintek, dst.
+    KDB + ' (PTN)': 'Kementerian Pendidikan Tinggi, Sains, dan Teknologi',
+    KDB + ' (Kebudayaan)': 'Kementerian Kebudayaan',
+    KDB + ' (Pusat)': 'Kementerian Pendidikan Dasar dan Menengah',
     'Kementerian Koperasi dan Usaha Kecil dan Menengah': 'Kementerian Koperasi',
     'Kementerian Pertanian': 'Kementerian Pertanian',
     'Badan Intelijen Negara': 'Badan Intelijen Negara',
@@ -19,7 +26,9 @@ INS26 = {
 }
 SHORT = {
     'Kementerian Lingkungan Hidup dan Kehutanan': 'KLHK',
-    'Kementerian Pendidikan, Kebudayaan, Riset dan Teknologi': 'Kemendikbudristek',
+    KDB + ' (PTN)': 'Kemdikbudristek: PTN',
+    KDB + ' (Kebudayaan)': 'Kemdikbudristek: Kebudayaan',
+    KDB + ' (Pusat)': 'Kemdikbudristek: Pusat',
     'Kementerian Koperasi dan Usaha Kecil dan Menengah': 'Kemenkop UKM',
     'Kementerian Pertanian': 'Kementan',
     'Badan Intelijen Negara': 'BIN',
@@ -56,6 +65,25 @@ def items(ped):
             out.append(part)
     return out
 
+def split_ins(f):
+    """Kemdikbudristek 2024 became three ministries; split it by the eselon I unit in the lokasi."""
+    if f['ins'] != KDB:
+        return f['ins']
+    parts = [p.strip().upper() for p in f['lok'].split('|')]
+    unit = parts[1] if len(parts) > 1 else ''
+    if unit == 'PERGURUAN TINGGI NEGERI':
+        return KDB + ' (PTN)'
+    if unit == 'DIREKTORAT JENDERAL KEBUDAYAAN':
+        return KDB + ' (Kebudayaan)'
+    return KDB + ' (Pusat)'
+
+LOW = re.compile(r'(?:^|[|/(\s])(?:SLTA|SMA|SMK|SMU|D-(?:I|II|III|IV)|S-1)\b')
+
+def keep(f):
+    """Kemdikbudristek: only formasi open to SLTA..S-1. Dosen and specialist formasi (S-2, S-3,
+    spesialis only) are left out, as the user asked (14 Dec 2026)."""
+    return f['ins'] != KDB or bool(LOW.search(norm(f['ped'])))
+
 def short_lok(lok, ins):
     parts = [p.strip() for p in lok.split('|') if p.strip()]
     if parts and parts[0].upper().startswith(ins.upper()[:20]):
@@ -69,11 +97,12 @@ class Dict:
             self.idx[k] = len(self.list); self.list.append(k)
         return self.idx[k]
 
-def main(src, out):
+def main(src, out, carry=None, carry_ins=()):
     F = json.load(open(src))
     d = {k: Dict() for k in ('ins', 'jab', 'lok', 'jf', 'jur')}
     psets, pidx = [], {}
     rows = []
+    F = [f for f in F if keep(f)]
     for f in F:
         integ = f['integ']
         rs = f['rows']
@@ -108,11 +137,13 @@ def main(src, out):
             pidx[its] = len(psets); psets.append(list(its))
         y23 = sum(1 for r in pl if r.get('th') == 2023)
         rows.append([
-            d['ins'].add(f['ins']), d['jab'].add(f['jab']), d['lok'].add(short_lok(f['lok'], f['ins'])),
+            d['ins'].add(split_ins(f)), d['jab'].add(f['jab']), d['lok'].add(short_lok(f['lok'], f['ins'])),
             d['jf'].add(f['jf']), f['kuota'], pidx[its],
             len(rs), hadir, len(pgpass) if not integ else None, len(pl), mx,
             s, jr, sub, fail, y23, 1 if integ else 0,
         ])
+    if carry:
+        carry_rows(json.load(open(carry)), set(carry_ins), d, psets, pidx, rows)
     data = {
         'v': 1,
         'tahun': 2024,
@@ -128,5 +159,29 @@ def main(src, out):
     json.dump(data, open(out, 'w'), separators=(',', ':'), ensure_ascii=False)
     print(f"{len(rows)} formasi, {len(d['jur'].list)} jurusan, {len(psets)} set pendidikan")
 
+def carry_rows(old, names, d, psets, pidx, rows):
+    """Append rows of the given instansi from an earlier build, re-indexing its dictionaries."""
+    F, O = old['fields'], old['dict']
+    i = {k: F.index(k) for k in F}
+    n0 = len(rows)
+    for r in old['rows']:
+        if O['ins'][r[i['ins']]] not in names:
+            continue
+        r = list(r)
+        for k in ('ins', 'jab', 'lok', 'jf'):
+            r[i[k]] = d[k].add(O[k][r[i[k]]])
+        its = tuple(sorted(d['jur'].add(O['jur'][j]) for j in old['psets'][r[i['ps']]]))
+        if its not in pidx:
+            pidx[its] = len(psets); psets.append(list(its))
+        r[i['ps']] = pidx[its]
+        r[i['jr']] = [[d['jur'].add(O['jur'][x[0]]), *x[1:]] for x in r[i['jr']]]
+        rows.append(r)
+    print(f'carried {len(rows) - n0} formasi from {sorted(names)}')
+
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    a = sys.argv[1:]
+    if '--carry' in a:
+        k = a.index('--carry')
+        main(a[0], a[1], a[k + 1], a[k + 2:])
+    else:
+        main(a[0], a[1])
