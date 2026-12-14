@@ -212,7 +212,7 @@ function renderJejak() {
   if (!S.skd) { box.hidden = true; return; }
   const { tot, byIns } = jejakJurusan(S.skd, S.view);
   box.hidden = false;
-  const nIns = S.skd.insShort.length;
+  const nIns = new Set(S.skd.insShort.map((x) => x.replace(/:.*/, ''))).size;   // Kemdikbudristek dipecah 3, tetap 1 instansi
   if (!byIns.length) {
     $('jejak-lede').innerHTML = `Tidak ada peserta berijazah <b>${esc(S.view)}</b> di hasil SKD 2024 yang sudah terkumpul (${fmt(nIns)} instansi).`;
     $('jejak-funnel').innerHTML = ''; $('jejak-ins').innerHTML = ''; $('jejak-note').textContent = '';

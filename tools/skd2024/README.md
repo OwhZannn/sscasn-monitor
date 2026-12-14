@@ -26,6 +26,9 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
   PTN → Kemendiktisaintek, Ditjen Kebudayaan → Kementerian Kebudayaan, lainnya → Kemendikdasmen.
 - mahkamahagung.go.id kini menolak unduhan otomatis (403). Baris MA dibawa dari build sebelumnya:
   `build_skd.py RAW.json OUT.json --carry OLD_OUT.json "Mahkamah Agung RI"`. Total 7.418 formasi.
+- 15 Des 2026: ditambah 31 instansi pusat lagi. Semua cocok 100% dengan rekap. Totalnya 21.060 formasi dari
+  40 instansi. Sumber tiap PDF ada di `SOURCES.md`. Bila ada berkas SKD, berkas itu yang dipakai karena
+  memuat semua pelamar. Berkas integrasi hanya dipakai bila tidak ada berkas SKD.
 
 ## Perkiraan nilai aman 2026 (`web/aman.js`)
 
@@ -38,6 +41,10 @@ kelompok itu. Uji silang leave-one-out pada 5.132 formasi 2024 yang punya ambang
 | median global saja | 25,4 | – |
 | penaksir bertingkat | 22,8 | 81% |
 | instansi disembunyikan (meniru instansi tanpa data 2024) | 24,6 | 82% |
+
+Uji ulang 15 Des 2026 dengan 15.010 formasi berambang (40 instansi): cakupan 81,8% (instansi
+disembunyikan: 80,8%), MAE 22,5. Untuk instansi tanpa data, MAE lintas instansi (25,1) tidak lebih baik
+dari median global (24,8). Nilai amannya tetap terkalibrasi, tetapi angka mediannya kurang informatif.
 
 Satker atau unit kerja hampir tidak menambah ketepatan. Ambang di satker dan jabatan yang sama masih
 menyebar sekitar ±16 poin. Faktor terkuat adalah jumlah pelamar per kursi, yang tidak diumumkan portal

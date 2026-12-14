@@ -23,6 +23,8 @@ INS26 = {
     'Badan Pusat Statistik': 'Badan Pusat Statistik',
     'Mahkamah Agung RI': 'Mahkamah Agung RI',
     'Kementerian Kesehatan': 'Kementerian Kesehatan',
+    'Kejaksaan Agung': 'Kejaksaan Republik Indonesia',
+    # instansi lain yang membuka formasi 2026 dengan nama sama: Kemlu, BPKP, KKP (lihat default di main)
 }
 SHORT = {
     'Kementerian Lingkungan Hidup dan Kehutanan': 'KLHK',
@@ -36,6 +38,37 @@ SHORT = {
     'Badan Pusat Statistik': 'BPS',
     'Mahkamah Agung RI': 'MA',
     'Kementerian Kesehatan': 'Kemenkes',
+    'Kementerian Koordinator Bidang Perekonomian': 'Kemenko Perekonomian',
+    'Kementerian Koordinator Bidang Pembangunan Manusia dan Kebudayaan': 'Kemenko PMK',
+    'Kementerian Pekerjaan Umum dan Perumahan Rakyat': 'Kementerian PUPR',
+    'Kementerian Luar Negeri': 'Kemlu',
+    'Kementerian Perhubungan': 'Kemenhub',
+    'Kementerian Perdagangan': 'Kemendag',
+    'Kementerian Sekretariat Negara': 'Kemensetneg',
+    'Kementerian Pertahanan': 'Kemhan',
+    'Kementerian Ketenagakerjaan': 'Kemnaker',
+    'Kementerian Kelautan dan Perikanan': 'KKP',
+    'Kementerian Investasi/Badan Koordinasi Penanaman Modal': 'BKPM',
+    'Badan Nasional Pencarian dan Pertolongan': 'Basarnas',
+    'Badan Pengawas Pemilihan Umum': 'Bawaslu',
+    'Badan Pengawas Obat dan Makanan': 'BPOM',
+    'Badan Kepegawaian Negara': 'BKN',
+    'Kejaksaan Agung': 'Kejaksaan',
+    'Setjen KOMNAS HAM': 'Komnas HAM',
+    'Otorita Ibu Kota Nusantara': 'OIKN',
+    'Badan Riset dan Inovasi Nasional': 'BRIN',
+    'Lembaga Kebijakan Pengadaan Barang/Jasa Pemerintah': 'LKPP',
+    'Setjen WANTANNAS': 'Wantannas',
+    'Arsip Nasional Republik Indonesia': 'ANRI',
+    'Badan Meteorologi, Klimatologi dan Geofisika': 'BMKG',
+    'Badan Pelindungan Pekerja Migran Indonesia': 'BP2MI',
+    'Badan Pengawasan Keuangan dan Pembangunan': 'BPKP',
+    'Badan Pangan Nasional': 'Bapanas',
+    'Badan Keamanan Laut RI': 'Bakamla',
+    'Badan Nasional Penanggulangan Bencana': 'BNPB',
+    'Badan Pembinaan Ideologi Pancasila': 'BPIP',
+    'Sekretariat Jenderal MPR': 'Setjen MPR',
+    'Lembaga Administrasi Negara': 'LAN',
 }
 
 def norm(s):
@@ -154,7 +187,7 @@ def main(src, out, carry=None, carry_ins=()):
                    's', 'jr', 'sub', 'fail', 'y23', 'integ'],
         'dict': {k: v.list for k, v in d.items()},
         'insShort': [SHORT.get(n, n) for n in d['ins'].list],
-        'ins26': [INS26.get(n) for n in d['ins'].list],
+        'ins26': [INS26.get(n, n) for n in d['ins'].list],   # default: nama 2024 (instansi tidak membuka 2026)
         'psets': psets,
         'rows': rows,
     }
