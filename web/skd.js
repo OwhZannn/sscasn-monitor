@@ -1,5 +1,6 @@
 // Halaman "Nilai SKD 2024": ambang aman, nilai tertinggi, dan analisis peluang per formasi.
 import { norm, parsePendidikan, SEMUA_JURUSAN } from './pendidikan.js';
+import { jejakJurusan } from './jejak.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
 const LS = { jurusan: 'sscasn.jurusan', skd: 'sscasn.skd', mineOnly: 'sscasn.skd.mineOnly' };
@@ -18,7 +19,9 @@ const median = (a) => {
   return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
 };
 const quant = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
-const titleCase = (s) => s.toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase());
+const titleCase = (s) => s.toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (m, p, c) => p + c.toUpperCase())
+  // jenjang tetap kapital: D-III, D-IV, S-1
+  .replace(/\b([SD])-(i{1,3}|iv|\d)\b/gi, (m, j, n) => `${j.toUpperCase()}-${n.toUpperCase()}`);
 
 const S = {
   D: null, items: [], filtered: [],
@@ -209,6 +212,14 @@ function renderVerdict() {
 function renderInsights() {
   const L = S.filtered.filter((x) => !x.integ);
   const cards = [];
+  // berapa lulusan jurusan Anda yang ikut seleksi 2024 (seluruh data, tidak ikut saringan)
+  const { tot } = jejakJurusan(S.raw, S.mine);
+  if (tot.ins || tot.insInteg) {
+    const name = titleCase(S.mine);
+    const a = tot.ins ? `<b>${fmt(tot.ikut)}</b> lulusan ${esc(name)} ikut SKD di ${fmt(tot.ins)} instansi; <b>${fmt(tot.pg)}</b> lolos passing grade dan <b>${fmt(tot.skb)}</b> masuk SKB.` : '';
+    const b = tot.insInteg ? ` Di ${fmt(tot.insInteg)} instansi integrasi: <b>${fmt(tot.integSkb)}</b> peserta SKB, <b>${fmt(tot.integLulus)}</b> lulus akhir.` : '';
+    cards.push({ tag: 'Jurusan Anda di 2024', big: fmt(tot.ins ? tot.ikut : tot.integSkb), text: (a + b).trim() });
+  }
   if (L.length >= 5) {
     const kos = L.filter((x) => x.pl === 0), nol = kos.filter((x) => x.n === 0).length;
     cards.push({
@@ -534,7 +545,8 @@ async function init() {
   try {
     const res = await fetch('data/skd2024.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    S.D = decode(await res.json());
+    S.raw = await res.json();
+    S.D = decode(S.raw);
     S.items = S.D.items;
   } catch (e) {
     $('rows').innerHTML = `<div class="empty"><b>Data SKD 2024 gagal dimuat</b>${esc(e.message)}. Muat ulang halaman.</div>`;

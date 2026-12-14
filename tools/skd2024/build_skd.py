@@ -124,13 +124,15 @@ def main(src, out, carry=None, carry_ins=()):
                     fail[0] += r['twk'] < PG['twk']; fail[1] += r['tiu'] < PG['tiu']; fail[2] += r['tkp'] < PG['tkp']
         # weakest subtest scores among those who made it (SKB for SKD files, lulus akhir for BIN)
         sub = [min(r[k] for r in pl) if pl else None for k in ('twk', 'tiu', 'tkp')]
-        # per jurusan of applicants: [jur, pelamar, lolos PG, P/L]
-        jb = defaultdict(lambda: [0, 0, 0])
+        # per jurusan of applicants: [jur, pelamar, lolos PG, P/L, hadir]
+        # (integrasi files: pelamar = peserta SKB, P/L = lulus akhir, hadir = hadir SKB)
+        jb = defaultdict(lambda: [0, 0, 0, 0])
         for r in rs:
             j = peserta_jur(r['ped']) if r['ped'] else '?'
             jb[j][0] += 1
             jb[j][1] += (r['ket'] in ('P', 'P/L')) or integ
             jb[j][2] += r['ket'].startswith('P/L')
+            jb[j][3] += r['ket'] != 'TH'
         jr = sorted(([d['jur'].add(k), *v] for k, v in jb.items()), key=lambda x: (-x[3], -x[1]))
         its = tuple(sorted(d['jur'].add(i) for i in items(f['ped'])))
         if its not in pidx:

@@ -2,6 +2,7 @@ import { norm, parsePendidikan, SEMUA_JURUSAN } from './pendidikan.js';
 import { percentileScores, label, poolSize, POOL_LUAS } from './score.js';
 import { firebaseConfig } from './firebase-config.js';
 import { buildEstimator, savedScore, P_AMAN } from './aman.js';
+import { jejakJurusan } from './jejak.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
 const BARU_MS = 3 * 864e5;
@@ -17,6 +18,7 @@ const LS = {
 const JENJANG_ORDER = ['SD', 'SMP', 'SLTA', 'SMA', 'SMK', 'MADRASAH', 'SUPM', 'D-I', 'D-II', 'D-III', 'AKADEMI', 'D-IV', 'S-1', 'PROFESI', 'S-2', 'S-3'];
 
 const $ = (id) => document.getElementById(id);
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 const fmt = (n) => Number(n).toLocaleString('id-ID');
 const fmtRasio = (r) => r.toLocaleString('id-ID', { maximumFractionDigits: r >= 10 ? 0 : 2, minimumFractionDigits: r >= 10 ? 0 : 2 });
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,6 +41,7 @@ const S = {
   filtered: [],
   mineIds: new Set(),
   fb: null,
+  skd: null,          // skd2024.json
   est: null,          // perkiraan nilai aman dari SKD 2024, terisi setelah skd2024.json dimuat
   me: savedScore(),   // nilai SKD yang diisi di halaman Nilai SKD 2024
 };
@@ -160,6 +163,7 @@ function renderAll() {
   compute();
   renderFilters();
   renderHero();
+  renderJejak();
   renderTable();
   renderLegend();
   renderSummary();
@@ -199,6 +203,46 @@ function renderHero() {
   $('best-jab').textContent = best.jab;
   $('best-meta').textContent = `${best.ins} · kuota ${fmt(best.q)} · ${best.pool} jurusan`;
   $('best-open').onclick = () => openDetail(best);
+}
+
+/* ---- jejak 2024: berapa peserta jurusan ini yang ikut SKD/SKB ---- */
+
+function renderJejak() {
+  const box = $('jejak');
+  if (!S.skd) { box.hidden = true; return; }
+  const { tot, byIns } = jejakJurusan(S.skd, S.view);
+  box.hidden = false;
+  const nIns = S.skd.insShort.length;
+  if (!byIns.length) {
+    $('jejak-lede').innerHTML = `Tidak ada peserta berijazah <b>${esc(S.view)}</b> di hasil SKD 2024 yang sudah terkumpul (${fmt(nIns)} instansi).`;
+    $('jejak-funnel').innerHTML = ''; $('jejak-ins').innerHTML = ''; $('jejak-note').textContent = '';
+    return;
+  }
+  const parts = [];
+  if (tot.ins) parts.push(`<b>${fmt(tot.ikut)}</b> peserta mengikuti SKD di ${fmt(tot.ins)} instansi`);
+  if (tot.insInteg) parts.push(`<b>${fmt(tot.integSkb)}</b> peserta SKB di ${fmt(tot.insInteg)} instansi lain`);
+  $('jejak-lede').innerHTML = `Lulusan <b>${esc(S.view)}</b> pada seleksi CPNS 2024: ${parts.join(', dan ')}.`;
+  const steps = tot.ins ? [
+    ['Mendaftar SKD', tot.daftar, `${fmt(tot.daftar - tot.ikut)} tidak hadir`],
+    ['Ikut SKD', tot.ikut, 'hadir saat tes'],
+    ['Lolos passing grade', tot.pg, tot.ikut ? `${pct(tot.pg, tot.ikut)}% dari yang ikut` : ''],
+    ['Masuk SKB', tot.skb, tot.ikut ? `${pct(tot.skb, tot.ikut)}% dari yang ikut` : ''],
+  ] : [];
+  if (tot.insInteg) steps.push(['Peserta SKB', tot.integSkb, `${fmt(tot.insInteg)} instansi integrasi`, true], ['Lulus akhir', tot.integLulus, `${pct(tot.integLulus, tot.integSkb)}% peserta SKB`]);
+  $('jejak-funnel').innerHTML = steps.map(([k, v, sub, gap]) => `<li${gap && tot.ins ? ' class="funnel__gap"' : ''}><span class="funnel__k">${k}</span><b>${fmt(v)}</b><small>${sub}</small></li>`).join('');
+  const max = Math.max(...byIns.map((g) => g.integ ? g.integSkb : g.ikut), 1);
+  $('jejak-ins').innerHTML = `<div class="ji ji--h" role="row"><span role="columnheader">Instansi 2024</span><span role="columnheader">Ikut SKD</span><span role="columnheader">Lolos PG</span><span role="columnheader">Masuk SKB</span><span role="columnheader" class="sr-only">Proporsi</span></div>` +
+    byIns.map((g) => {
+      const base = g.integ ? g.integSkb : g.ikut, hit = g.integ ? g.integLulus : g.skb;
+      return `<div class="ji" role="row">
+        <span role="cell" class="ji__name">${esc(g.short)}${g.integ ? ' <small>integrasi</small>' : ''}</span>
+        <span role="cell">${g.integ ? '—' : fmt(g.ikut)}</span>
+        <span role="cell">${g.integ ? '—' : fmt(g.pg)}</span>
+        <span role="cell">${g.integ ? `${fmt(g.integSkb)} <small>lulus ${fmt(g.integLulus)}</small>` : fmt(g.skb)}</span>
+        <span role="cell" class="ji__bar" title="${fmt(hit)} dari ${fmt(base)}"><i style="width:${(100 * base / max).toFixed(1)}%"><i style="width:${base ? (100 * hit / base).toFixed(1) : 0}%"></i></i></span>
+      </div>`;
+    }).join('');
+  $('jejak-note').textContent = `Dihitung dari jurusan di ijazah peserta, di formasi mana pun ia melamar. Hanya mencakup ${fmt(nIns)} instansi yang PDF hasil SKD 2024-nya sudah terkumpul. Instansi integrasi hanya merilis peserta SKB, jadi jumlah peserta SKD-nya tidak diketahui. Bar: panjang = jumlah peserta, bagian gelap = yang masuk SKB (atau lulus).`;
 }
 
 function renderRows() {
@@ -823,8 +867,9 @@ async function init() {
 
   loadSkd().then((d) => {
     if (!d) return;
+    S.skd = d;
     S.est = buildEstimator(d);
-    compute(); renderTable();
+    compute(); renderTable(); renderJejak();
   });
   addEventListener('storage', (e) => { if (e.key === 'sscasn.skd') { S.me = savedScore(); renderTable(); } });
 

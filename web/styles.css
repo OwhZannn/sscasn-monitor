@@ -538,3 +538,43 @@ code { font-size: .9em; background: var(--ivory); padding: 1px 6px; border-radiu
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- jejak 2024 per jurusan ---------- */
+.jejak { padding: 26px 34px; display: flex; flex-direction: column; gap: 18px; }
+.jejak__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.jejak__head .link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; color: var(--sage-deep); font-weight: 500; }
+.jejak__head .link .ico { width: 16px; height: 16px; }
+.jejak__lede { margin: 6px 0 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
+.jejak__lede b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.funnel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; counter-reset: none; }
+.funnel li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border-radius: 18px; background: var(--ivory); }
+.funnel li + li::before { content: '›'; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: var(--ink-2); font-size: 18px; }
+.funnel li.funnel__gap { margin-left: 14px; }
+.funnel li.funnel__gap::before { content: ''; left: -13px; top: 12px; bottom: 12px; transform: none; width: 1px; background: var(--sand); }
+.funnel__k { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.funnel b { font: 300 32px/1.1 var(--f); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.funnel small { font-size: 13px; color: var(--ink-2); }
+.jejak__ins { border-radius: 16px; background: var(--ivory); max-height: 320px; overflow: auto; font-variant-numeric: tabular-nums; }
+.ji { display: grid; grid-template-columns: minmax(0, 1.6fr) 80px 80px 120px minmax(80px, 1fr); gap: 12px; align-items: center; padding: 9px 18px; border-top: 1px solid var(--hair); font-size: 14px; }
+.ji > span:nth-child(n+2):nth-child(-n+4) { text-align: right; }
+.ji small { color: var(--ink-2); font-size: 12px; }
+.ji--h { position: sticky; top: 0; border-top: 0; background: var(--ivory); font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.ji__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ji__bar > i { display: block; height: 8px; border-radius: 4px; background: var(--mist); overflow: hidden; }
+.ji__bar > i > i { display: block; height: 100%; border-radius: 4px; background: var(--sage); }
+.jejak__note { margin: 0; }
+@media (max-width: 760px) {
+  .jejak { padding: 20px; }
+  .jejak__head { flex-direction: column; }
+  .jejak__lede { font-size: 15px; }
+  .funnel { grid-template-columns: 1fr 1fr; }
+  .funnel li + li::before { display: none; }
+  .funnel b { font-size: 26px; }
+  .ji { grid-template-columns: minmax(0, 1fr) 56px 56px 64px; padding: 9px 12px; font-size: 13px; }
+  .ji__bar { display: none; }
+  .ji--h span:nth-child(5) { display: none; }
+}
+@media (max-width: 760px) {
+  .funnel li.funnel__gap { margin-left: 0; }
+  .funnel li.funnel__gap::before { display: none; }
+}
