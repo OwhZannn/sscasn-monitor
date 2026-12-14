@@ -158,3 +158,21 @@
   .mark { display: none; }
   .insights { grid-template-columns: 1fr; }
 }
+
+/* ---------- peserta per instansi ---------- */
+.peserta { padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.peserta__lede { margin: 6px 0 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.peserta__lede b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.peserta__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.peserta__tbl { border-radius: 16px; background: var(--ivory); font-variant-numeric: tabular-nums; }
+.pi { display: grid; grid-template-columns: minmax(0, 1fr) 96px 112px; gap: 12px; padding: 6px 18px; border-top: 1px solid var(--hair); font-size: 14px; }
+.pi span:not(:first-child) { text-align: right; }
+.pi--h { border-top: 0; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.pi--t { border-top: 1px solid var(--sand); font-weight: 600; }
+.peserta__note { margin: 0; }
+@media (max-width: 1080px) { .peserta__grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .peserta { padding: 20px; }
+  .peserta__lede { font-size: 15px; }
+  .pi { grid-template-columns: minmax(0, 1fr) 68px 68px; gap: 8px; padding: 9px 12px; font-size: 13px; }
+}

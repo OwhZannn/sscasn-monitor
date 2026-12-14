@@ -1,6 +1,6 @@
 // Halaman "Nilai SKD 2024": ambang aman, nilai tertinggi, dan analisis peluang per formasi.
 import { norm, parsePendidikan, SEMUA_JURUSAN } from './pendidikan.js';
-import { jejakJurusan } from './jejak.js';
+import { jejakJurusan, pesertaInstansi } from './jejak.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
 const LS = { jurusan: 'sscasn.jurusan', skd: 'sscasn.skd', mineOnly: 'sscasn.skd.mineOnly' };
@@ -552,7 +552,21 @@ async function init() {
     $('rows').innerHTML = `<div class="empty"><b>Data SKD 2024 gagal dimuat</b>${esc(e.message)}. Muat ulang halaman.</div>`;
     return;
   }
+  renderPeserta();
   renderAll();
+}
+
+function renderPeserta() {
+  const { skd, skb } = pesertaInstansi(S.raw, S.mine);
+  const sum = (L, k) => L.reduce((a, g) => a + g[k], 0);
+  const name = esc(titleCase(S.mine));
+  const table = (L, head) => `<div class="pi pi--h" role="row"><span role="columnheader">Instansi</span><span role="columnheader">${head}</span><span role="columnheader">Jurusan Anda</span></div>` +
+    L.map((g) => `<div class="pi" role="row"><span role="cell">${esc(g.nama)}</span><span role="cell">${fmt(g.semua)}</span><span role="cell">${g.jurusan ? `<b>${fmt(g.jurusan)}</b>` : '0'}</span></div>`).join('') +
+    `<div class="pi pi--t" role="row"><span role="cell">Total ${fmt(L.length)} instansi</span><span role="cell">${fmt(sum(L, 'semua'))}</span><span role="cell">${fmt(sum(L, 'jurusan'))}</span></div>`;
+  $('peserta-lede').innerHTML = `<b>${fmt(sum(skd, 'semua'))}</b> peserta mengikuti SKD di ${fmt(skd.length)} instansi, <b>${fmt(sum(skd, 'jurusan'))}</b> di antaranya lulusan ${name}.`;
+  $('peserta-skd').innerHTML = table(skd, 'Ikut SKD');
+  $('peserta-skb').innerHTML = table(skb, 'Peserta SKB');
+  $('peserta').hidden = false;
 }
 
 init();
