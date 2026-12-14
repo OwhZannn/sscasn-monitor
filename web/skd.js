@@ -1,6 +1,6 @@
 // Halaman "Nilai SKD 2024": ambang aman, nilai tertinggi, dan analisis peluang per formasi.
 import { norm, parsePendidikan, SEMUA_JURUSAN } from './pendidikan.js';
-import { jejakJurusan, pesertaInstansi } from './jejak.js';
+import { jejakJurusan } from './jejak.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
 const LS = { jurusan: 'sscasn.jurusan', skd: 'sscasn.skd', mineOnly: 'sscasn.skd.mineOnly' };
@@ -285,8 +285,14 @@ function renderTable() {
     $('more').hidden = true;
     return;
   }
+  const ji = S.D.D.jur.indexOf(S.mine);   // jurusan pelamar yang sama dengan jurusan pilihan
+  const jurName = esc(titleCase(S.mine));
   $('rows').innerHTML = L.slice(0, S.limit).map((it) => {
     const st = status(it, me);
+    // [jurusan, pelamar, lolos PG, P/L, hadir]; berkas integrasi hanya memuat peserta SKB
+    const e = it.jr.find((x) => x[0] === ji);
+    const ikut = e ? (it.integ ? e[1] : e[4]) : 0;
+    const tes = it.integ ? 'SKB' : 'SKD';
     const ambTxt = it.amb != null ? fmt(it.amb) : '—';
     const sub = st ? `<span class="st st--${st.k}">${esc(st.t)}</span>` : (it.amb == null ? `<span class="st st--muted">${it.integ ? 'tanpa data' : it.n ? 'tanpa P/L' : 'tanpa pelamar'}</span>` : '');
     const kursi = it.kursi == null ? '—' : it.kursi.toLocaleString('id-ID', { maximumFractionDigits: it.kursi < 10 ? 1 : 0 });
@@ -296,6 +302,7 @@ function renderTable() {
         <div class="jab">${esc(it.jab)}</div>
         <div class="ins"><span>${esc(it.ins)}</span>${it.jf !== 'UMUM' ? `<span class="tag">${esc(titleCase(it.jf))}</span>` : ''}${it.integ ? '<span class="tag">SKD+SKB</span>' : ''}</div>
         <div class="lok">${esc(it.lok)}</div>
+        <div class="ikut${ikut ? '' : ' ikut--0'}"><b>${fmt(ikut)}</b> orang ${jurName} ikut ${tes}</div>
         <div class="nums-m"><span>Kuota ${fmt(it.q)}</span><span>${it.kursi == null ? '' : `${kursi} pelamar/kursi`}</span><span>${it.max != null ? `Tertinggi ${fmt(it.max)}` : ''}</span></div>
       </div>
       <div class="td" role="cell">${strip(it, me)}</div>
@@ -552,21 +559,7 @@ async function init() {
     $('rows').innerHTML = `<div class="empty"><b>Data SKD 2024 gagal dimuat</b>${esc(e.message)}. Muat ulang halaman.</div>`;
     return;
   }
-  renderPeserta();
   renderAll();
-}
-
-function renderPeserta() {
-  const { skd, skb } = pesertaInstansi(S.raw, S.mine);
-  const sum = (L, k) => L.reduce((a, g) => a + g[k], 0);
-  const name = esc(titleCase(S.mine));
-  const table = (L, head) => `<div class="pi pi--h" role="row"><span role="columnheader">Instansi</span><span role="columnheader">${head}</span><span role="columnheader">Jurusan Anda</span></div>` +
-    L.map((g) => `<div class="pi" role="row"><span role="cell">${esc(g.nama)}</span><span role="cell">${fmt(g.semua)}</span><span role="cell">${g.jurusan ? `<b>${fmt(g.jurusan)}</b>` : '0'}</span></div>`).join('') +
-    `<div class="pi pi--t" role="row"><span role="cell">Total ${fmt(L.length)} instansi</span><span role="cell">${fmt(sum(L, 'semua'))}</span><span role="cell">${fmt(sum(L, 'jurusan'))}</span></div>`;
-  $('peserta-lede').innerHTML = `<b>${fmt(sum(skd, 'semua'))}</b> peserta mengikuti SKD di ${fmt(skd.length)} instansi, <b>${fmt(sum(skd, 'jurusan'))}</b> di antaranya lulusan ${name}.`;
-  $('peserta-skd').innerHTML = table(skd, 'Ikut SKD');
-  $('peserta-skb').innerHTML = table(skb, 'Peserta SKB');
-  $('peserta').hidden = false;
 }
 
 init();

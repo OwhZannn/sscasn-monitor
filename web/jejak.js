@@ -9,24 +9,6 @@
 
 const up = (s) => String(s).toUpperCase().replace(/\s+/g, ' ').trim();
 
-// Peserta per instansi: semua jurusan dan satu jurusan. Untuk instansi berkas SKD yang dihitung adalah
-// peserta yang ikut SKD; untuk berkas integrasi, peserta SKB (jumlah SKD-nya tidak diketahui).
-// Bagian-bagian Kemdikbudristek digabung menjadi satu baris.
-export function pesertaInstansi(d, jurusan) {
-  const F = d.fields, ji = d.dict.jur.indexOf(up(jurusan));
-  const [cI, cJr, cN, cH, cInteg] = ['ins', 'jr', 'n', 'hadir', 'integ'].map((k) => F.indexOf(k));
-  const by = new Map();
-  for (const r of d.rows) {
-    const nama = d.insShort[r[cI]].replace(/:.*/, '');
-    const g = by.get(nama) ?? by.set(nama, { nama, integ: !!r[cInteg], semua: 0, jurusan: 0 }).get(nama);
-    const e = ji < 0 ? null : r[cJr].find((x) => x[0] === ji);
-    g.semua += g.integ ? r[cN] : r[cH];
-    if (e) g.jurusan += g.integ ? e[1] : e[4];
-  }
-  const semua = [...by.values()].sort((a, b) => b.semua - a.semua);
-  return { skd: semua.filter((g) => !g.integ), skb: semua.filter((g) => g.integ) };
-}
-
 export function jejakJurusan(d, jurusan) {
   const F = d.fields, ji = d.dict.jur.indexOf(up(jurusan));
   const empty = { daftar: 0, ikut: 0, pg: 0, skb: 0, formasi: 0 };
