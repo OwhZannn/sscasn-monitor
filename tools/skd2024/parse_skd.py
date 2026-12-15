@@ -37,7 +37,14 @@ def header(page):
             continue
         if FULL[lab] in got:
             continue
-        got[FULL[lab]] = [x for x in ls if x != lab]
+        vals = [x for x in ls if x != lab]
+        if ls[0] != lab and lab != 'Pendidikan':
+            # a wrapped name starts above its label (Scribd copies): put code first and jumlah last
+            k = next((i for i, x in enumerate(vals) if re.fullmatch(r'[A-Z]{2}\d{4,}(-\d+)?|\d+', x)), None)
+            if k is not None:
+                code = vals.pop(k)
+                vals = [code] + [x for x in vals if not x.isdigit()] + [x for x in vals if x.isdigit()][-1:]
+        got[FULL[lab]] = vals
         span[FULL[lab]] = (b[1] + b[3]) / 2
     if len(got) < 5:
         return None
@@ -58,12 +65,15 @@ def header(page):
         code = r[0] if r else ''
         n = int(r[-1]) if len(r) > 2 and r[-1].isdigit() else None
         name = ' '.join(r[1:-1] if n is not None else r[1:])
-        return code, re.sub(r'\s+', ' ', name).strip(), n
+        return code, re.sub(r'\s+', ' ', name).strip().removeprefix('- '), n
     ins_k, ins, n_ins = cnn('ins')
     jab_k, jab, n_jab = cnn('jab')
     lok_k, lok, _ = cnn('lok')
     jf_k, jf, n_jf = cnn('jf')
     pr = got['ped']
+    nums = [x for x in pr if x.isdigit()]
+    if len(nums) == 1 and not pr[-1].isdigit():    # quota sits between the lines of a wrapped pendidikan
+        pr = [x for x in pr if not x.isdigit()] + nums
     kuota = int(pr[-1]) if pr and pr[-1].isdigit() else None
     ped = ' '.join(pr[:-1] if kuota is not None else pr)
     ped = re.sub(r'\(\d+\)\s*', '', ped)
@@ -140,6 +150,8 @@ def detail_rows(lines, integ):
                 if c < 60:
                     continue
                 k = min(cols, key=lambda kv: abs(kv[1][0] - c))[0]
+                if k in ('Tahun', 'Nilai/IPK') and re.search(r'[A-Za-z]{2}', w[4]):
+                    k = 'Pendidikan'    # a long jurusan spills into the numeric column on its right
                 cell.setdefault(k, []).append(w[4])
         get = lambda k: ' '.join(cell.get(k, []))
         r = dict(ped=re.sub(r'\s+', ' ', get('Pendidikan')).strip(),
@@ -187,11 +199,86 @@ def rows_of(p, lines, integ):
         r = card_rows(p)
     return r
 
+class Glued:
+    """Page whose PDF stores every letter on its own and no spaces (Bappenas): rebuild words from
+    letter positions and scale the page to the usual 842 pt width, so the parser sees a normal page."""
+    W = 842.0
+
+    def __init__(self, page, adv):
+        k = self.W / page.rect.width
+        self.rect = pymupdf.Rect(0, 0, self.W, page.rect.height * k)
+        self.words, self.blocks = [], []
+        for bn, b in enumerate(page.get_text('rawdict')['blocks']):
+            rows = {}
+            for c, key, box in glyphs(b):
+                rows.setdefault(round(c['origin'][1]), []).append((c['origin'][0], c['c'], key, box))
+            segs, box_b = [], None
+            for ln, y in enumerate(sorted(rows)):
+                cells, prev, space = [], None, False
+                row = sorted(rows[y])
+                for x, ch, key, box in row:
+                    if ch.isspace():
+                        space = True
+                        continue
+                    size = key[1]
+                    gap = 99 if prev is None else x - prev[0] - adv(prev[1][2]) * prev[1][1]
+                    prev = (x, key)
+                    if gap > size or not cells:
+                        cells.append([])
+                    if space or gap > 0.14 * size or not cells[-1]:
+                        space = False
+                        cells[-1].append([pymupdf.Rect(box), ''])
+                    cells[-1][-1][0] |= pymupdf.Rect(box)
+                    cells[-1][-1][1] += ch
+                for words in cells:
+                    segs.append(' '.join(t for _, t in words))
+                    for wn, (r, t) in enumerate(words):
+                        r = r * k
+                        self.words.append((r.x0, r.y0, r.x1, r.y1, t, bn, ln, wn))
+                        box_b = r if box_b is None else box_b | r
+            if segs:
+                self.blocks.append((box_b.x0, box_b.y0, box_b.x1, box_b.y1, '\n'.join(segs) + '\n', bn, 0))
+
+    def get_text(self, kind):
+        return self.words if kind == 'words' else self.blocks
+
+def glyphs(block):
+    for l in block.get('lines', []):
+        for sp in l['spans']:
+            for c in sp['chars']:
+                x0, y0, _, y1 = c['bbox']
+                # the reported glyph box is far wider than the letter; keep a narrow one
+                yield c, (sp['font'], round(sp['size'], 1), c['c']), (x0, y0, x0 + 3, y1)
+
+def advances(doc, pages=60):
+    """Letter widths in ems: a low quantile of the distance to the next letter, pooled over fonts
+    (this text layer swaps fonts from letter to letter, and the font files' own widths are off)."""
+    got = {}
+    for i in range(min(pages, doc.page_count)):
+        for b in doc[i].get_text('rawdict')['blocks']:
+            rows = {}
+            for c, key, _ in glyphs(b):
+                rows.setdefault(round(c['origin'][1]), []).append((c['origin'][0], key))
+            for r in rows.values():
+                r.sort()
+                for (x, (_, size, ch)), (x2, _) in zip(r, r[1:]):
+                    got.setdefault(ch, []).append((x2 - x) / size)
+    cache = {ch: min(1.0, sorted(v)[len(v) // 10]) for ch, v in got.items()}
+    return lambda ch: cache.get(ch, 0.55)
+
+def glued(doc):
+    page = doc[min(1, doc.page_count - 1)]
+    if any('Scribd' in f[3] for f in page.get_fonts()):    # Scribd copies place every letter on its own
+        return True
+    ws = page.get_text('words')
+    return len(ws) > 100 and sum(len(w[4]) == 1 for w in ws) > 0.8 * len(ws)
+
 def parse(path, src):
     d = pymupdf.open(path)
     formasi, cur = [], None
+    adv = advances(d) if glued(d) else None
     for pno in range(d.page_count):
-        p = d[pno]
+        p = Glued(d[pno], adv) if adv else d[pno]
         W = p.rect.width
         lines = lines_of(p.get_text('words'))
         title = ' '.join(l['text'] for l in lines[:6])
@@ -218,6 +305,19 @@ def parse(path, src):
                 cur = dict(src=src, integ=integ, page=pno + 1, **h, rekap=None, rows=[])
                 formasi.append(cur)
             cur['rows'].extend(rows_of(p, lines, integ))
+    return unique(formasi)
+
+def unique(formasi):
+    """Some PDFs (PUPR, KPU, LKPP, BRIN) hold the whole report twice, with the text cut differently in
+    each copy. They show up as quotas adding to exactly twice the header total: keep the first copy."""
+    total = formasi[0]['nIns'] if formasi else None
+    if not total or sum(f['kuota'] or 0 for f in formasi) != 2 * total:
+        return formasi
+    acc = 0
+    for k, f in enumerate(formasi):
+        acc += f['kuota'] or 0
+        if acc == total:
+            return formasi[:k + 1]
     return formasi
 
 if __name__ == '__main__':

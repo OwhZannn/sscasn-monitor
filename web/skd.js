@@ -1,6 +1,7 @@
 // Halaman "Nilai SKD 2024": ambang aman, nilai tertinggi, dan analisis peluang per formasi.
 import { norm, parsePendidikan, SEMUA_JURUSAN } from './pendidikan.js';
 import { jejakJurusan } from './jejak.js';
+import { saringD3 } from './aman.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
 const LS = { jurusan: 'sscasn.jurusan', skd: 'sscasn.skd', mineOnly: 'sscasn.skd.mineOnly' };
@@ -27,7 +28,7 @@ const S = {
   D: null, items: [], filtered: [],
   mine: norm(lsGet(LS.jurusan, DEFAULT_JURUSAN)),
   score: lsGet(LS.skd, { twk: null, tiu: null, tkp: null, tot: null }),
-  f: { q: '', ins: '', jf: '', jen: '', mine: lsGet(LS.mineOnly, true), nol: false },
+  f: { q: '', ins: '', jf: '', mine: lsGet(LS.mineOnly, true), nol: false },
   sort: { key: 'amb', dir: 1 },
   limit: PAGE, group: 'ins',
 };
@@ -50,7 +51,6 @@ function decode(d) {
       q: o.q, n: o.n, hadir: o.hadir, pg: o.pg, pl: o.pl, max: o.max,
       jr: o.jr, sub: o.sub, fail: o.fail, y23: o.y23,
       kursi: integ || !o.q ? null : o.n / o.q,
-      jen: [...new Set(ped.map((p) => parsePendidikan(p).jenjang))],
     };
   });
   return { D, items, pg: d.pg };
@@ -96,7 +96,7 @@ function status(it, me = myScore()) {
 function applyFilters() {
   const f = S.f, q = f.q.trim().toLowerCase();
   S.filtered = S.items.filter((it) =>
-    (!f.ins || it.ins === f.ins) && (!f.jf || it.jf === f.jf) && (!f.jen || it.jen.includes(f.jen)) &&
+    (!f.ins || it.ins === f.ins) && (!f.jf || it.jf === f.jf) &&
     (!f.mine || acceptsMine(it)) && (!f.nol || it.integ || it.n > 0) &&
     (!q || `${it.jab} ${it.lok} ${it.insFull} ${it.ins}`.toLowerCase().includes(q)));
   const { key, dir } = S.sort;
@@ -120,20 +120,17 @@ function options(sel, values, current, allLabel, order) {
   return keys.includes(current) ? current : '';
 }
 
-const JEN_ORDER = ['SLTA', 'SMA', 'SMK', 'SMU', 'D-I', 'D-II', 'D-III', 'D-IV', 'S-1', 'PROFESI', 'S-2', 'S-3'];
 function renderFilters() {
   const f = S.f, it = S.items;
   f.ins = options($('f-ins'), it.map((x) => x.ins), f.ins, 'Semua instansi');
   f.jf = options($('f-jf'), it.map((x) => x.jf), f.jf, 'Semua jenis');
-  const ord = (a, b) => ((JEN_ORDER.indexOf(a) + 1 || 99) - (JEN_ORDER.indexOf(b) + 1 || 99)) || a.localeCompare(b);
-  f.jen = options($('f-jen'), it.flatMap((x) => x.jen), f.jen, 'Semua jenjang', ord);
   $('mine-name').textContent = titleCase(S.mine);
   const anyMine = it.some(acceptsMine);
   $('f-mine').checked = f.mine && anyMine;
   $('f-mine').disabled = !anyMine;
   if (!anyMine) f.mine = false;
   $('f-nol').checked = f.nol;
-  const n = ['ins', 'jf', 'jen', 'nol'].filter((k) => f[k]).length + (f.mine ? 1 : 0);
+  const n = ['ins', 'jf', 'nol'].filter((k) => f[k]).length + (f.mine ? 1 : 0);
   $('f-count').hidden = !n; $('f-count').textContent = n;
 }
 
@@ -481,7 +478,7 @@ function bind() {
   readScore();
   let tq;
   $('f-q').addEventListener('input', (e) => { S.f.q = e.target.value; clearTimeout(tq); tq = setTimeout(rerender, 150); });
-  for (const k of ['ins', 'jf', 'jen']) $(`f-${k}`).addEventListener('change', (e) => { S.f[k] = e.target.value; rerender(); });
+  for (const k of ['ins', 'jf']) $(`f-${k}`).addEventListener('change', (e) => { S.f[k] = e.target.value; rerender(); });
   $('f-mine').addEventListener('change', (e) => { S.f.mine = e.target.checked; lsSet(LS.mineOnly, S.f.mine); rerender(); });
   $('f-nol').addEventListener('change', (e) => { S.f.nol = e.target.checked; rerender(); });
   const adv = $('f-adv'), more = $('f-more');
@@ -552,7 +549,7 @@ async function init() {
   try {
     const res = await fetch('data/skd2024.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    S.raw = await res.json();
+    S.raw = saringD3(await res.json());   // halaman ini hanya menilai formasi D-III
     S.D = decode(S.raw);
     S.items = S.D.items;
   } catch (e) {

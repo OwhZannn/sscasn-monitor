@@ -5,6 +5,7 @@ Membuat `web/data/skd2024.json` dari PDF hasil SKD CPNS 2024 (Panselnas BKN).
 ```bash
 python3 -m venv .venv && .venv/bin/pip install pymupdf
 .venv/bin/python -I tools/skd2024/parse_skd.py /tmp/skd_raw.json /path/ke/*.pdf
+.venv/bin/python -I tools/skd2024/ocr_skd.py /tmp/skd_ocr.json /path/ke/pindaian-BNN.pdf   # hanya untuk PDF hasil pindaian
 .venv/bin/python -I tools/skd2024/build_skd.py /tmp/skd_raw.json web/data/skd2024.json
 ```
 
@@ -30,7 +31,30 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
   40 instansi. Sumber tiap PDF ada di `SOURCES.md`. Bila ada berkas SKD, berkas itu yang dipakai karena
   memuat semua pelamar. Berkas integrasi hanya dipakai bila tidak ada berkas SKD.
 
+- 15 Des 2026: ditambah ATR/BPN, Bappenas, BKKBN, dan BNN (total 22.028 formasi, 44 instansi). Bappenas
+  menyimpan tiap huruf terpisah; `parse_skd.py` menyusunnya lagi. BNN hasil pindaian, dibaca `ocr_skd.py`
+  (macOS Vision + tesseract) lalu dicocokkan dengan 17 baris rekapnya: jumlah, lolos PG, peserta SKB, nilai
+  tertinggi dan terendah sama persis. Acuan rekap dan koreksi di skrip itu khusus untuk berkas BNN tersebut.
+- Sejak 15 Des 2026 halaman SKD dan perkiraan nilai aman hanya memakai formasi yang menerima D-III
+  (`saringD3` di `web/aman.js`): kini 6.513 formasi dari 50 instansi. Data semua jenjang tetap disimpan.
+- 15 Des 2026: ditambah Kemenag, Kemenkeu, Kemensos, Kemenparekraf, Kemenpora, KPU, KPK, Setjen DPR, Setjen DPD,
+  dan Setjen Dewan Nasional KEK (54 instansi, 23.744 formasi). Jumlah peserta dan P/L cocok 100% dengan rekap.
+  Nama jurusan panjang yang meluber ke kolom sebelah kini digabung kembali.
+- 15 Des 2026, dua perbaikan yang juga mengubah instansi lama:
+  - PDF PUPR, LKPP, BRIN, dan KPU memuat laporan yang sama dua kali, sehingga PUPR, LKPP, dan BRIN terhitung
+    dobel. `parse_skd.py` kini memakai salinan pertama saja bila jumlah kuota tepat dua kali total di kepala
+    halaman.
+  - Pada berkas integrasi, skor peserta hasil optimalisasi (P/L-U1, P/L-E2, dst.) tidak dipakai untuk ambang,
+    karena mereka bersaing di formasi lain. Mereka tetap dihitung lulus. Formasi yang hanya berisi peserta
+    seperti itu tidak punya ambang.
+
+- 15 Des 2026: ditambah Kominfo (55 instansi, 25.061 formasi). Semua 1.317 halaman rekap cocok dengan baris
+  peserta, dan kuotanya 4.215, sama dengan kepala halaman. Berkasnya salinan dari Scribd yang menyimpan tiap
+  huruf terpisah; `parse_skd.py` menyusunnya lagi seperti berkas Bappenas.
+
 ## Perkiraan nilai aman 2026 (`web/aman.js`)
+
+Angka uji di bawah diukur sebelum saringan D-III.
 
 Untuk tiap formasi 2026 dicari kelompok formasi 2024 yang paling mirip (instansi + jabatan + jenis formasi,
 lalu jabatan lintas instansi, lalu jenjang jabatan, lalu jenis formasi). Nilai aman = persentil ke-85 ambang

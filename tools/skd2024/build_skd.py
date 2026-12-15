@@ -24,6 +24,9 @@ INS26 = {
     'Mahkamah Agung RI': 'Mahkamah Agung RI',
     'Kementerian Kesehatan': 'Kementerian Kesehatan',
     'Kejaksaan Agung': 'Kejaksaan Republik Indonesia',
+    'Badan Kependudukan dan Keluarga Berencana Nasional':
+        'Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional',
+    'Kementerian Komunikasi dan Informatika': 'Kementerian Komunikasi dan Digital',
     # instansi lain yang membuka formasi 2026 dengan nama sama: Kemlu, BPKP, KKP (lihat default di main)
 }
 SHORT = {
@@ -69,6 +72,21 @@ SHORT = {
     'Badan Pembinaan Ideologi Pancasila': 'BPIP',
     'Sekretariat Jenderal MPR': 'Setjen MPR',
     'Lembaga Administrasi Negara': 'LAN',
+    'Kementerian Agraria dan Tata Ruang/Badan Pertanahan Nasional': 'ATR/BPN',
+    'Kementerian Perencanaan Pembangunan Nasional/Bappenas': 'Bappenas',
+    'Badan Kependudukan dan Keluarga Berencana Nasional': 'BKKBN',
+    'Badan Narkotika Nasional': 'BNN',
+    'Kementerian Agama': 'Kemenag',
+    'Kementerian Keuangan': 'Kemenkeu',
+    'Kementerian Komunikasi dan Informatika': 'Kominfo',
+    'Kementerian Sosial': 'Kemensos',
+    'Kementerian Pariwisata dan Ekonomi Kreatif/Badan Pariwisata dan Ekonomi Kreatif': 'Kemenparekraf',
+    'Kementerian Pemuda dan Olahraga': 'Kemenpora',
+    'Komisi Pemberantasan Korupsi': 'KPK',
+    'Setjen Komisi Pemilihan Umum': 'KPU',
+    'Setjen Dewan Perwakilan Daerah': 'Setjen DPD',
+    'Sekretariat Jenderal DPR RI': 'Setjen DPR',
+    'Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus': 'Dewan Nasional KEK',
 }
 
 def norm(s):
@@ -97,6 +115,26 @@ def items(ped):
         elif part:
             out.append(part)
     return out
+
+def subseq(a, b):
+    it = iter(b)
+    return all(w in it for w in a)
+
+def canon(j, its):
+    """Long applicant pendidikan wraps in the PDF and can lose a word ('PENDIDIKAN SEKOLAH' for
+    'PENDIDIKAN LUAR SEKOLAH'). Map it to the one formasi item that contains its words in order."""
+    if j in its:
+        return j
+    jen, *words = j.split()
+    if not words:
+        return j
+    bare = ' '.join([jen] + [w for w in words if len(w) > 1])    # a stray initial from the name column
+    if bare in its:
+        return bare
+    c = [i for i in its if i.split()[0] == jen and subseq(words, i.split()[1:])]
+    if len(c) > 1:
+        c = [i for i in c if i.split()[-1] == words[-1]]
+    return c[0] if len(c) == 1 else j
 
 def split_ins(f):
     """Kemdikbudristek 2024 became three ministries; split it by the eselon I unit in the lokasi."""
@@ -141,7 +179,9 @@ def main(src, out, carry=None, carry_ins=()):
         rs = f['rows']
         pl = [r for r in rs if r['ket'].startswith('P/L')]
         if integ:
-            ranked = [r for r in rs if isinstance(r['tot'], int)]           # all are SKB participants
+            # all are SKB participants; those moved in by optimalisasi (-U1, -E2, ...) competed for another
+            # formasi, so their SKD score does not count towards this one's ambang
+            ranked = [r for r in rs if isinstance(r['tot'], int) and not re.search(r'-[UE]\d', r['ket'])]
             pgpass = ranked
         else:
             pgpass = [r for r in rs if r['ket'] in ('P', 'P/L')]
@@ -161,7 +201,7 @@ def main(src, out, carry=None, carry_ins=()):
         # (integrasi files: pelamar = peserta SKB, P/L = lulus akhir, hadir = hadir SKB)
         jb = defaultdict(lambda: [0, 0, 0, 0])
         for r in rs:
-            j = peserta_jur(r['ped']) if r['ped'] else '?'
+            j = canon(peserta_jur(r['ped']), items(f['ped'])) if r['ped'] else '?'
             jb[j][0] += 1
             jb[j][1] += (r['ket'] in ('P', 'P/L')) or integ
             jb[j][2] += r['ket'].startswith('P/L')

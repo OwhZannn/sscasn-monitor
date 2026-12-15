@@ -1,7 +1,7 @@
 import { norm, parsePendidikan, SEMUA_JURUSAN } from './pendidikan.js';
 import { percentileScores, label, poolSize, POOL_LUAS } from './score.js';
 import { firebaseConfig } from './firebase-config.js';
-import { buildEstimator, savedScore, P_AMAN } from './aman.js';
+import { buildEstimator, saringD3, terimaD3, savedScore, P_AMAN } from './aman.js';
 import { jejakJurusan } from './jejak.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
@@ -70,7 +70,8 @@ function decode(d) {
     const p = parsePendidikan(j);
     if (p.jurusan && p.jurusan !== SEMUA_JURUSAN) jenjangSize[p.jenjang] = (jenjangSize[p.jenjang] || 0) + 1;
   }
-  return { ...d, rows, jur: D.jur, jurCount, jenjangSize, jurIndex: new Map(D.jur.map((j, i) => [j, i])) };
+  const d3 = d.psets.map((ps) => terimaD3(ps.map((i) => D.jur[i])));   // pset yang menerima D-III
+  return { ...d, rows, d3, jur: D.jur, jurCount, jenjangSize, jurIndex: new Map(D.jur.map((j, i) => [j, i])) };
 }
 
 // Indeks pset yang menerima jurusan target (persis, atau "SEMUA JURUSAN" sejenjang).
@@ -96,7 +97,7 @@ function compute() {
     const semuaJurusan = p.includes(semua);
     // "SEMUA JURUSAN" = terbuka untuk seluruh jurusan sejenjang, bukan 1 jurusan.
     const pool = poolSize(p.length, semuaJurusan, S.data.jenjangSize[jenjang]);
-    const est = S.est ? S.est(r.ins, r.jab, r.jf) : null;
+    const est = S.est && S.data.d3[r.ps] ? S.est(r.ins, r.jab, r.jf) : null;   // perkiraan hanya untuk formasi D-III
     return { ...r, est, aman: est ? est.aman : null, pool, semuaJurusan, rasio: r.q / pool, luas: pool >= POOL_LUAS || semuaJurusan,
       only: p.length === 1 && p[0] === target, grup: r.jf === 'UMUM' ? 'UMUM' : r.jf };
   });
@@ -500,8 +501,9 @@ function loadSkd() {
 async function renderPast(it) {
   const box = $('d-past');
   box.hidden = true;
-  const d = await loadSkd();
-  if (!d || $('d-jab').textContent !== it.jab) return;
+  const all = await loadSkd();
+  if (!all || $('d-jab').textContent !== it.jab || !S.data.d3[it.ps]) return;
+  const d = saringD3(all);
   S.est ??= buildEstimator(d);
   const e = S.est(it.ins, it.jab, it.jf);
   const F = d.fields, D = d.dict;
@@ -868,7 +870,7 @@ async function init() {
   loadSkd().then((d) => {
     if (!d) return;
     S.skd = d;
-    S.est = buildEstimator(d);
+    S.est = buildEstimator(saringD3(d));
     compute(); renderTable(); renderJejak();
   });
   addEventListener('storage', (e) => { if (e.key === 'sscasn.skd') { S.me = savedScore(); renderTable(); } });

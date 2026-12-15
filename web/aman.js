@@ -16,6 +16,16 @@
 
 export const P_AMAN = 0.85;
 
+// Penilaian SKD 2024 hanya memakai formasi yang menerima D-III (permintaan 15 Des 2026).
+// Berkas datanya tetap lengkap; yang disaring hanya yang dipakai di sini.
+export const terimaD3 = (pendidikan) => pendidikan.some((j) => j.startsWith('D-III '));
+
+export function saringD3(d) {
+  const ok = d.psets.map((ps) => terimaD3(ps.map((j) => d.dict.jur[j])));
+  const i = d.fields.indexOf('ps');
+  return { ...d, rows: d.rows.filter((r) => ok[r[i]]) };
+}
+
 const LEVELS = ['AHLI UTAMA', 'AHLI MADYA', 'AHLI MUDA', 'AHLI PERTAMA', 'PENYELIA', 'MAHIR', 'TERAMPIL', 'PEMULA'];
 const up = (s) => String(s).toUpperCase().replace(/\s+/g, ' ').trim();
 export const jenjangJabatan = (jab) => LEVELS.find((k) => up(jab).includes(k)) ?? 'PELAKSANA';
