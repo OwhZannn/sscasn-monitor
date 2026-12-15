@@ -70,7 +70,14 @@
           </button>
         </div>
         <div class="adv" id="f-adv">
-          <label class="f"><span>Instansi</span><select id="f-ins"></select></label>
+          <div class="f combo">
+            <label for="f-ins">Instansi</label>
+            <div class="combo__box">
+              <input id="f-ins" type="text" role="combobox" aria-expanded="false" aria-controls="f-ins-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Semua instansi">
+              <button type="button" class="combo__x" id="f-ins-x" aria-label="Tampilkan semua instansi" hidden><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            <ul class="combo__list" id="f-ins-list" role="listbox" aria-label="Instansi" hidden></ul>
+          </div>
           <label class="f"><span>Jenis formasi</span><select id="f-jf"></select></label>
           <div class="toggles">
             <label class="switch"><input type="checkbox" role="switch" id="f-mine"><span class="switch__track" aria-hidden="true"></span><span>Hanya yang menerima <b id="mine-name"></b></span></label>

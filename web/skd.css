@@ -163,3 +163,25 @@
 .ikut { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--sage-deep); }
 .ikut b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ikut--0 { color: var(--ink-2); }
+
+/* pilihan instansi dengan pencarian */
+.combo { position: relative; }
+.combo > label { font-size: 14px; font-weight: 500; color: var(--ink-2); padding-left: 16px; }
+.combo__box { position: relative; }
+.combo__box input {
+  width: 100%; height: 48px; padding: 0 46px 0 18px; border-radius: var(--r-ctl);
+  border: 1px solid var(--hair); background: #fff; font-size: 16px; text-overflow: ellipsis;
+}
+.combo__box input::placeholder { color: var(--ink); opacity: 1; }
+.combo__box input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 3px rgb(167 184 167 / .35); }
+.combo__x { position: absolute; right: 8px; top: 50%; translate: 0 -50%; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; }
+.combo__x:hover { background: var(--ivory); color: var(--ink); }
+.combo__x .ico { width: 16px; height: 16px; }
+.combo__list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; max-height: 280px; overflow: auto; border-radius: 18px; background: #fff; border: 1px solid var(--hair); box-shadow: 0 12px 32px rgb(92 80 62 / .16); }
+.combo__list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+.combo__list li small { flex-shrink: 0; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.combo__list li mark { background: none; color: inherit; font-weight: 700; }
+.combo__list li[aria-selected="true"] { background: var(--ivory); }
+.combo__list li.is-active { background: var(--sage); color: #fff; }
+.combo__list li.is-active small { color: rgb(255 255 255 / .85); }
+.combo__list li.combo__none { cursor: default; color: var(--ink-2); }

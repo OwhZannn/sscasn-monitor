@@ -95,12 +95,13 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 |---|---|
 | BNPT | https://www.bnpt.go.id/pengumuman-tentang-hasil-seleksi-kompetensi-dasar-calon-pegawai-negeri-sipil-badan-nasional-penanggulangan-terorisme-tahunanggaran2024 |
 | KemenPPPA | halaman pengumuman P.2/2025 dan P.10/2024 di kemenpppa.go.id (403) |
-| Kabupaten Bantul | https://asn.bantulkab.go.id/index.php/info-kepegawaian/item/download/623_bfc889b95d8327d230c15eb176ef9cd8 (403) |
 | Basarnas (SKD) | https://basarnas.go.id/storage/files/shares/4053_71b3bc2732cc4af49d088919d715942f_.pdf (403) |
 
 ## Instansi lain yang belum diimpor
 
 Kemenkumham (situs CASN tidak aktif), Kemendagri, ESDM, BIG, LPSK, dan BSSN belum diimpor.
+
+Kabupaten Bantul: Lampiran I (316 peserta lulus SKD, nilai TWK/TIU/TKP) sudah didapat dari berkas yang diberikan pengguna, tetapi belum diimpor. Berkas itu tidak memuat Lampiran II (seluruh peserta, termasuk yang tidak hadir atau tidak lulus), kuota formasi, maupun jurusan yang diterima. Tanpa itu pelamar, kehadiran, kuota, dan penyaringan D-III tidak bisa dihitung. Yang dibutuhkan: Lampiran II Pengumuman B/800.1.2/08476 (tautan unduhan Bantul menolak unduhan otomatis, 403).
 
 ## Lampiran ditemukan, PDF belum dapat diimpor
 

@@ -120,9 +120,108 @@ function options(sel, values, current, allLabel, order) {
   return keys.includes(current) ? current : '';
 }
 
+/* ------------------------------------------- pilihan instansi + pencarian */
+
+const INS = { list: [], shown: [], active: -1, open: false };
+
+// daftar instansi (singkatan) + nama lengkap + jumlah formasi, dihitung sekali
+function insList() {
+  if (INS.list.length) return INS.list;
+  const m = new Map();
+  for (const x of S.items) {
+    const e = m.get(x.ins) ?? m.set(x.ins, { name: x.ins, full: x.insFull, n: 0 }).get(x.ins);
+    e.n++;
+  }
+  INS.list = [...m.values()].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+  for (const e of INS.list) e.key = `${e.name} ${e.full}`.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  return INS.list;
+}
+
+// samakan kotak isian dengan instansi terpilih; kembalikan nilai yang sah
+function setInstansi(v) {
+  const ok = insList().some((e) => e.name === v) ? v : '';
+  $('f-ins').value = ok;
+  $('f-ins-x').hidden = !ok;
+  return ok;
+}
+
+function drawInsList(query = '') {
+  const q = query.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const words = q.split(/\s+/).filter(Boolean);
+  const fold = (t) => t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  // urutan: singkatan diawali kata → singkatan memuat kata → hanya nama lengkap yang cocok
+  const rank = (e) => { const n = fold(e.name); return n.startsWith(q) ? 0 : words.every((w) => n.includes(w)) ? 1 : 2; };
+  const hit = insList().filter((e) => words.every((w) => e.key.includes(w)))
+    .sort((a, b) => (q ? rank(a) - rank(b) : 0));
+  INS.shown = [{ name: '', n: S.items.length }, ...hit].filter((e) => !q || e.name);
+  INS.active = Math.max(0, INS.shown.findIndex((e) => e.name === S.f.ins && !q));
+  const mark = (t) => {
+    const i = q ? t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').indexOf(q) : -1;
+    return i < 0 || t.normalize('NFD').length !== t.length ? esc(t) : `${esc(t.slice(0, i))}<mark>${esc(t.slice(i, i + q.length))}</mark>${esc(t.slice(i + q.length))}`;
+  };
+  $('f-ins-list').innerHTML = hit.length || !q
+    ? INS.shown.map((e, i) => `<li role="option" id="f-ins-o${i}" data-i="${i}" aria-selected="${e.name === S.f.ins}"><span>${e.name ? mark(e.name) : 'Semua instansi'}</span><small>${fmt(e.n)}</small></li>`).join('')
+    : '<li class="combo__none" role="presentation">Instansi tidak ditemukan</li>';
+  markInsActive();
+}
+
+function markInsActive() {
+  const list = $('f-ins-list');
+  list.querySelectorAll('li.is-active').forEach((li) => li.classList.remove('is-active'));
+  const li = list.querySelector(`[data-i="${INS.active}"]`);
+  if (li) { li.classList.add('is-active'); li.scrollIntoView({ block: 'nearest' }); $('f-ins').setAttribute('aria-activedescendant', li.id); }
+  else $('f-ins').removeAttribute('aria-activedescendant');
+}
+
+function openIns(query = '') {
+  INS.open = true;
+  $('f-ins-list').hidden = false;
+  $('f-ins').setAttribute('aria-expanded', 'true');
+  drawInsList(query);
+}
+
+function closeIns() {
+  INS.open = false;
+  $('f-ins-list').hidden = true;
+  $('f-ins').setAttribute('aria-expanded', 'false');
+  $('f-ins').removeAttribute('aria-activedescendant');
+  $('f-ins').value = S.f.ins;           // teks yang belum dipilih dibuang
+}
+
+function pickIns(name) {
+  S.f.ins = name;
+  closeIns();
+  rerender();
+}
+
+function bindIns() {
+  const inp = $('f-ins'), list = $('f-ins-list');
+  // klik/fokus membuka seluruh daftar; mengetik menyaringnya
+  inp.addEventListener('focus', () => { if (!INS.open) { openIns(); inp.select(); } });
+  // instansi yang sudah dipilih diblok, jadi ketikan berikutnya menggantinya, bukan menempel di belakangnya
+  inp.addEventListener('click', () => { if (!INS.open) openIns(); if (S.f.ins && inp.value === S.f.ins) inp.select(); });
+  inp.addEventListener('input', () => openIns(inp.value));
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!INS.open) { openIns(); return; }
+      const n = INS.shown.length;
+      if (n) { INS.active = (INS.active + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; markInsActive(); }
+    } else if (e.key === 'Enter') {
+      if (INS.open && INS.shown[INS.active]) { e.preventDefault(); pickIns(INS.shown[INS.active].name); }
+    } else if (e.key === 'Escape') {
+      if (INS.open) { e.preventDefault(); closeIns(); }
+    } else if (e.key === 'Tab') closeIns();
+  });
+  inp.addEventListener('blur', () => { if (INS.open) closeIns(); });
+  list.addEventListener('pointerdown', (e) => e.preventDefault());   // jaga fokus supaya blur tidak menutup daftar sebelum klik
+  list.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) { pickIns(INS.shown[+li.dataset.i].name); inp.blur(); } });
+  $('f-ins-x').addEventListener('click', () => { pickIns(''); inp.focus(); });
+}
+
 function renderFilters() {
   const f = S.f, it = S.items;
-  f.ins = options($('f-ins'), it.map((x) => x.ins), f.ins, 'Semua instansi');
+  f.ins = setInstansi(f.ins);
   f.jf = options($('f-jf'), it.map((x) => x.jf), f.jf, 'Semua jenis');
   $('mine-name').textContent = titleCase(S.mine);
   const anyMine = it.some(acceptsMine);
@@ -484,7 +583,8 @@ function bind() {
   readScore();
   let tq;
   $('f-q').addEventListener('input', (e) => { S.f.q = e.target.value; clearTimeout(tq); tq = setTimeout(rerender, 150); });
-  for (const k of ['ins', 'jf']) $(`f-${k}`).addEventListener('change', (e) => { S.f[k] = e.target.value; rerender(); });
+  bindIns();
+  $('f-jf').addEventListener('change', (e) => { S.f.jf = e.target.value; rerender(); });
   $('f-mine').addEventListener('change', (e) => { S.f.mine = e.target.checked; lsSet(LS.mineOnly, S.f.mine); rerender(); });
   $('f-nol').addEventListener('change', (e) => { S.f.nol = e.target.checked; rerender(); });
   const adv = $('f-adv'), more = $('f-more');
