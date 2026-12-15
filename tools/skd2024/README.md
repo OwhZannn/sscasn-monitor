@@ -36,7 +36,7 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
   (macOS Vision + tesseract) lalu dicocokkan dengan 17 baris rekapnya: jumlah, lolos PG, peserta SKB, nilai
   tertinggi dan terendah sama persis. Acuan rekap dan koreksi di skrip itu khusus untuk berkas BNN tersebut.
 - Sejak 15 Des 2026 halaman SKD dan perkiraan nilai aman hanya memakai formasi yang menerima D-III
-  (`saringD3` di `web/aman.js`): kini 6.513 formasi dari 50 instansi. Data semua jenjang tetap disimpan.
+  (`saringD3` di `web/aman.js`): kini 6.838 formasi (6.623 dari 55 instansi pusat dan 215 dari 6 pemerintah daerah). Data semua jenjang tetap disimpan.
 - 15 Des 2026: ditambah Kemenag, Kemenkeu, Kemensos, Kemenparekraf, Kemenpora, KPU, KPK, Setjen DPR, Setjen DPD,
   dan Setjen Dewan Nasional KEK (54 instansi, 23.744 formasi). Jumlah peserta dan P/L cocok 100% dengan rekap.
   Nama jurusan panjang yang meluber ke kolom sebelah kini digabung kembali.
@@ -51,6 +51,10 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
 - 15 Des 2026: ditambah Kominfo (55 instansi, 25.061 formasi). Semua 1.317 halaman rekap cocok dengan baris
   peserta, dan kuotanya 4.215, sama dengan kepala halaman. Berkasnya salinan dari Scribd yang menyimpan tiap
   huruf terpisah; `parse_skd.py` menyusunnya lagi seperti berkas Bappenas.
+
+- 15 Des 2026: ditambah Kemenperin, Perpusnas, dan Setjen Komisi Yudisial (392 formasi, total 26.385 formasi
+  dari 69 instansi). Jumlah peserta, kuota, dan P/L tiap formasi cocok 100% dengan halaman rekap, dan kuota
+  per instansi sama dengan kepala halaman (971, 155, 145). Baris instansi lama tidak berubah.
 
 ## Perkiraan nilai aman 2026 (`web/aman.js`)
 

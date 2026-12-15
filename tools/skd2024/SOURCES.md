@@ -9,7 +9,7 @@ dengan halaman rekap, begitu juga nilai tertinggi pada berkas SKD (rekap integra
 PDF tidak di-commit (berisi nama peserta). Halaman SKD dan perkiraan nilai aman hanya memakai formasi yang
 menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 
-## Instansi pusat yang dipakai (57)
+## Instansi pusat yang dipakai (60)
 
 | Instansi | Berkas | Formasi | Sumber |
 |---|---|---|---|
@@ -70,6 +70,9 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 | Kominfo (2026: Komdigi) | SKD | 1.317 | unggahan pengguna; salinan dari Scribd (bukan unduhan resmi), kuota 4.215 sama dengan kepala halaman |
 | Badan Karantina Indonesia | SKD + integrasi | 168 | [Arsip SKD](https://web.archive.org/web/20251101000000id_/https://casn.karantinaindonesia.go.id/files/hasil-skd-cpns.pdf) · [Arsip integrasi](https://web.archive.org/web/20250114223934id_/https://casn.karantinaindonesia.go.id/files/hasil-akhir-cpns.pdf). Jumlah kuota 525 cocok dengan kedua rekap. |
 | Kemenko Polhukam | SKD + integrasi | 35 | [Arsip SKD](https://web.archive.org/web/20250624044202id_/https://polkam.go.id/konten/unggahan/2024/11/Pengumuman-Nomor-8-Tahun-2024-perihal-Hasil-Seleksi-Kompetensi-Dasar-November-20241.pdf) · [Arsip integrasi](https://web.archive.org/web/20250624044218id_/https://polkam.go.id/konten/unggahan/2025/01/Pengumuman-Nomor-11-Tahun-2025-perihal-Hasil-Seleksi-Pengadaan-PNS-Polkam-TA-2024.pdf). Kedua dokumen memuat 35 rekap dengan kuota 86. Kepala laporan SKD menyebut 113. |
+| Kemenperin | Integrasi (rekap hasil integrasi) | 249 | unggahan pengguna (salinan docshare.wps.com; kuota 971 sama dengan kepala halaman) |
+| Perpusnas | Integrasi | 88 | unggahan pengguna (salinan docshare.wps.com; kuota 155 sama dengan kepala halaman) |
+| Setjen Komisi Yudisial | Integrasi | 55 | unggahan pengguna (Lampiran II rincian; kuota 145 sama dengan kepala halaman) |
 
 ## Pemerintah daerah yang dipakai (7)
 
@@ -97,7 +100,4 @@ Kemenkumham (situs CASN tidak aktif), Kemendagri, ESDM, BIG, LPSK, dan BSSN belu
 
 ## Lampiran ditemukan, PDF belum dapat diimpor
 
-- [Kemenperin](https://docshare.wps.com/id/document/integration-results-of-skd-and-skb-for-2024-cpns-recruitment-summary/299067/)
-- [Perpusnas](https://docshare.wps.com/id/document/national-selection-committee-for-casn-procurement-2024-integrated-results-of-skd-and-skb-details-cpns-procurement-2024/298899/)
-- [Setjen Komisi Yudisial](https://www.komisiyudisial.go.id/frontend/announcement_detail/212/pengumuman-hasil-akhir-seleksi-pengadaan-calon-pegawai-negeri-sipil-cpns-sekretariat-jenderal-komisi-yudisial-tahun)
 - [Kementerian PANRB](https://docshare.wps.com/id/document/recap-of-skd-and-skb-integration-results-cpns-procurement-2024-details/298894/)
