@@ -29,6 +29,8 @@ INS26 = {
     'Badan Kependudukan dan Keluarga Berencana Nasional':
         'Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional',
     'Kementerian Komunikasi dan Informatika': 'Kementerian Komunikasi dan Digital',
+    # Kemenkumham 2024 dipecah pada 2026; dipetakan ke Kementerian Hukum (formasi HAM 2026 tidak dipisah).
+    'Kementerian Hukum dan Hak Asasi Manusia': 'Kementerian Hukum',
     # instansi lain yang membuka formasi 2026 dengan nama sama: Kemlu, BPKP, KKP (lihat default di main)
 }
 SHORT = {
@@ -104,6 +106,17 @@ SHORT = {
     'Pemerintah Kota Yogyakarta': 'Pemkot Yogyakarta',
     'Pemerintah Kab. Sleman': 'Pemkab Sleman',
     'Pemerintah Provinsi Jawa Tengah': 'Pemprov Jawa Tengah',
+    'Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi': 'KemenPANRB',
+    'Badan Informasi Geospasial': 'BIG',
+    'Kementerian Energi dan Sumber Daya Mineral': 'ESDM',
+    'Lembaga Perlindungan Saksi dan Korban': 'LPSK',
+    'Kementerian Hukum dan Hak Asasi Manusia': 'Kemenkumham',
+    'Pemerintah Kab. Klaten': 'Pemkab Klaten',
+    'Pemerintah Kota Semarang': 'Pemkot Semarang',
+    'Pemerintah Kab. Deli Serdang': 'Pemkab Deli Serdang',
+    'Kementerian Dalam Negeri': 'Kemendagri',
+    'Pemerintah Kab. Sumenep': 'Pemkab Sumenep',
+    'Pemerintah Kab. Kebumen': 'Pemkab Kebumen',
 }
 
 def norm(s):

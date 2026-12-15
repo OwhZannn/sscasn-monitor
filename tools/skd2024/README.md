@@ -103,3 +103,15 @@ lulus akhir. Statistik SKB mengecualikan peserta tidak hadir dan peserta pindaha
 
 `--carry` tanpa nama instansi membawa data instansi yang tidak ada di input SKD baru. Periksa jumlah
 peserta, P/L, dan kuota dengan rekap sumber sebelum mengganti `web/data/skd2024.json`.
+- 15 Des 2026: ditambah KemenPANRB (integrasi, 46 formasi), BIG (SKD, 24 formasi), ESDM (SKD, 448 formasi), dan LPSK (SKD, 39 formasi),
+  total 27.222 formasi dari 76 instansi. Jumlah peserta, P/L, dan nilai tertinggi cocok 100% dengan rekap (KemenPANRB: peserta SKB,
+  TMS, lulus akhir, kuota 61 sama dengan kepala halaman). Kuota ESDM (794) dan LPSK (176) sama dengan kepala halaman. Berkas BIG hanya
+  memuat 24 formasi (kuota 82 dari 461). Baris lama tidak berubah (dibandingkan setelah dekode kamus). Halaman D-III bertambah
+  71 formasi (ESDM 55, LPSK 9, BIG 5, KemenPANRB 2).
+- 15 Des 2026: ditambah Kemenkumham (193 formasi, kuota 9.070), Pemkab Klaten (23), Pemkot Semarang (268), dan Pemkab Deli Serdang (267),
+  semuanya hanya SKD; total 27.973 formasi dari 80 instansi. Peserta, hadir, P/L, dan nilai tertinggi cocok 100% dengan rekap tiap formasi,
+  dan kuota tiap instansi sama dengan kepala halaman. Baris lama tidak berubah. Kemenkumham dipetakan ke "Kementerian Hukum" untuk 2026
+  (instansinya dipecah; formasi HAM 2026 tidak dipisah).
+- 15 Des 2026: ditambah Kemendagri (272 formasi, kuota 326), Pemkab Kebumen (236, kuota 335), dan Pemkab Sumenep (34, kuota 46), semuanya hanya SKD;
+  total 28.515 formasi dari 83 instansi. Peserta, hadir, P/L, dan nilai tertinggi cocok 100% dengan rekap tiap formasi, dan kuota tiap
+  instansi sama dengan kepala halaman. Baris lama tidak berubah. Halaman D-III bertambah 74 formasi (Kebumen 62, Kemendagri 11, Sumenep 1).

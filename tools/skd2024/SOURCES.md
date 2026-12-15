@@ -9,7 +9,7 @@ dengan halaman rekap, begitu juga nilai tertinggi pada berkas SKD (rekap integra
 PDF tidak di-commit (berisi nama peserta). Halaman SKD dan perkiraan nilai aman hanya memakai formasi yang
 menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 
-## Instansi pusat yang dipakai (60)
+## Instansi pusat yang dipakai (66)
 
 | Instansi | Berkas | Formasi | Sumber |
 |---|---|---|---|
@@ -73,8 +73,14 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 | Kemenperin | Integrasi (rekap hasil integrasi) | 249 | unggahan pengguna (salinan docshare.wps.com; kuota 971 sama dengan kepala halaman) |
 | Perpusnas | Integrasi | 88 | unggahan pengguna (salinan docshare.wps.com; kuota 155 sama dengan kepala halaman) |
 | Setjen Komisi Yudisial | Integrasi | 55 | unggahan pengguna (Lampiran II rincian; kuota 145 sama dengan kepala halaman) |
+| KemenPANRB | Integrasi | 46 | unggahan pengguna (salinan docshare.wps.com, "Rekap Hasil Integrasi SKD dan SKB - Rincian"; kuota 61 sama dengan kepala halaman; hanya 2 formasi menerima D-III) |
+| BIG (sebagian: berkas memuat 24 formasi berkuota 82, kepala halaman menyebut 461) | SKD | 24 | unggahan pengguna (pengumuman BIG, 82 halaman) |
+| ESDM | SKD | 448 | unggahan pengguna (pengumuman hasil SKD dan jadwal SKB, 1.210 halaman; kuota 794 sama dengan kepala halaman) |
+| Kemenkumham (2026: Kementerian Hukum) | SKD | 193 | unggahan pengguna (18.705 halaman; kuota 9.070 sama dengan kepala halaman; hanya 7 formasi menerima D-III) |
+| Kemendagri | SKD | 272 | unggahan pengguna (pengumuman Setjen Kemendagri dengan lampiran Panselnas, 849 halaman; kuota 326 sama dengan kepala halaman; 11 formasi menerima D-III) |
+| LPSK | SKD | 39 | unggahan pengguna (pengumuman P-005/CPNS/3.2.KP/LPSK/11/2024, 310 halaman; kuota 176 sama dengan kepala halaman) |
 
-## Pemerintah daerah yang dipakai (10)
+## Pemerintah daerah yang dipakai (15)
 
 | Instansi | Berkas | Formasi | Sumber |
 |---|---|---|---|
@@ -88,6 +94,11 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 | Kabupaten Sleman | SKD saja | 125 | [SKD](https://bkpp.slemankab.go.id/wp-content/uploads/2024/11/Hasil-Pengolahan-Nilai-SKD-CPNS-Kab.-Sleman-2024.pdf). Kuota 147, 446 halaman; 26 formasi menerima D-III. |
 | Provinsi Jawa Tengah | SKD saja | 146 | [SKD (Lampiran II rekap lengkap)](https://bkd.jatengprov.go.id/cni-content/uploads/files/files/LAMPIRAN%20II%20REKAP%20LENGKAP-compressed%281%29.pdf). Kuota 265, 532 halaman; 44 formasi menerima D-III. |
 | Kabupaten Lumajang | SKD + integrasi | 76 | [SKD rinci](https://bkpsdm.lumajangkab.go.id/uploads/pengumuman/Rekapitulasi%20Hasil%20Seleksi%20SKD%20CPNS%202024.pdf) · [Integrasi rinci](https://bkpsdm.lumajangkab.go.id/uploads/pengumuman/Rekapitulasi%20Integrasi%20SKD-SKB%20CPNS%202024%20Versi%20Rinci.pdf) |
+| Kabupaten Klaten | SKD saja | 23 | unggahan pengguna (78 halaman, kuota 25 sama dengan kepala halaman). |
+| Kota Semarang | SKD saja | 268 | unggahan pengguna ("Lampiran Hasil Seleksi SKD", 1.000 halaman, kuota 331 sama dengan kepala halaman). |
+| Kabupaten Deli Serdang | SKD saja | 267 | unggahan pengguna (826 halaman, kuota 322 sama dengan kepala halaman). |
+| Kabupaten Sumenep | SKD saja | 34 | unggahan pengguna ("Lampiran Hasil SKD CPNS TA 2024", 129 halaman, kuota 46 sama dengan kepala halaman). |
+| Kabupaten Kebumen | SKD saja | 236 | unggahan pengguna (pengumuman dengan lampiran Panselnas, 672 halaman, kuota 335 sama dengan kepala halaman). |
 
 ## Ada URL, tetapi situs menolak unduhan otomatis (bisa diunduh lewat browser)
 
@@ -99,10 +110,6 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 
 ## Instansi lain yang belum diimpor
 
-Kemenkumham (situs CASN tidak aktif), Kemendagri, ESDM, BIG, LPSK, dan BSSN belum diimpor.
+BSSN belum diimpor. BIG baru sebagian (24 dari 461 kuota); sisanya belum didapat.
 
 Kabupaten Bantul: Lampiran I (316 peserta lulus SKD, nilai TWK/TIU/TKP) sudah didapat dari berkas yang diberikan pengguna, tetapi belum diimpor. Berkas itu tidak memuat Lampiran II (seluruh peserta, termasuk yang tidak hadir atau tidak lulus), kuota formasi, maupun jurusan yang diterima. Tanpa itu pelamar, kehadiran, kuota, dan penyaringan D-III tidak bisa dihitung. Yang dibutuhkan: Lampiran II Pengumuman B/800.1.2/08476 (tautan unduhan Bantul menolak unduhan otomatis, 403).
-
-## Lampiran ditemukan, PDF belum dapat diimpor
-
-- [Kementerian PANRB](https://docshare.wps.com/id/document/recap-of-skd-and-skb-integration-results-cpns-procurement-2024-details/298894/)
