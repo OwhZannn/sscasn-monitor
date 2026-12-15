@@ -76,3 +76,19 @@ sebelum SKD.
 
 Menambah instansi: jalankan ulang kedua skrip dengan semua PDF, lalu tambahkan nama instansinya ke `INS26`
 (nama instansi di data 2026) dan `SHORT` (singkatan) di `build_skd.py`.
+
+## Menambahkan hasil SKB ketika PDF SKD juga tersedia
+
+Parse PDF SKD dan PDF integrasi ke dua JSON sementara. Pakai `--integrasi` untuk melengkapi data SKD
+dengan jumlah peserta yang punya nilai SKB, rentang nilai SKB, dan nilai SKB terendah di antara peserta
+lulus akhir. Statistik SKB mengecualikan peserta tidak hadir dan peserta pindahan hasil optimalisasi.
+
+```bash
+.venv/bin/python -I tools/skd2024/parse_skd.py /tmp/skd-baru.json /path/ke/hasil-skd.pdf
+.venv/bin/python -I tools/skd2024/parse_skd.py /tmp/integrasi-baru.json /path/ke/hasil-integrasi.pdf
+.venv/bin/python -I tools/skd2024/build_skd.py /tmp/skd-baru.json /tmp/skd2024-baru.json \
+  --integrasi /tmp/integrasi-baru.json --carry web/data/skd2024.json
+```
+
+`--carry` tanpa nama instansi membawa data instansi yang tidak ada di input SKD baru. Periksa jumlah
+peserta, P/L, dan kuota dengan rekap sumber sebelum mengganti `web/data/skd2024.json`.

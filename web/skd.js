@@ -49,7 +49,7 @@ function decode(d) {
       insFull: D.ins[o.ins], ins: d.insShort[o.ins], ins26: d.ins26[o.ins],
       jab: D.jab[o.jab], lok: D.lok[o.lok], jf: D.jf[o.jf],
       q: o.q, n: o.n, hadir: o.hadir, pg: o.pg, pl: o.pl, max: o.max,
-      jr: o.jr, sub: o.sub, fail: o.fail, y23: o.y23,
+      jr: o.jr, sub: o.sub, fail: o.fail, y23: o.y23, skb: o.skb,
       kursi: integ || !o.q ? null : o.n / o.q,
     };
   });
@@ -428,6 +428,12 @@ function openDetail(it) {
     ['Ambang aman', it.amb != null ? fmt(it.amb) : '—'], ['Nilai dalam kuota', it.aman != null ? fmt(it.aman) : '—'],
     ['Tertinggi', it.max != null ? fmt(it.max) : '—'],
   ];
+  if (it.skb) {
+    const [n, low, high, minPassed] = it.skb;
+    const score = (value) => value.toLocaleString('id-ID', { maximumFractionDigits: 3 });
+    facts.push(['Peserta dengan nilai SKB', fmt(n)], ['Rentang nilai SKB', `${score(low)}–${score(high)}`]);
+    if (minPassed != null) facts.push(['SKB terendah peserta lulus akhir', score(minPassed)]);
+  }
   $('d-facts').innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   $('d-hist').innerHTML = hist(it, me);
   const sub = it.sub.every((x) => x != null) ? `Subtes terendah di antara peserta ${it.integ ? 'lulus akhir' : 'SKB'}: TWK <b>${it.sub[0]}</b> · TIU <b>${it.sub[1]}</b> · TKP <b>${it.sub[2]}</b>.` : '';

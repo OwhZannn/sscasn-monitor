@@ -1,11 +1,13 @@
 """Build web/data/skd2024.json from parsed SKD 2024 data. Aggregates only: no names, no participant numbers.
 
-usage: python -I build_skd.py skd_raw.json OUT.json [--carry OLD.json "Nama instansi" ...]
+usage: python -I build_skd.py skd_raw.json OUT.json [--integrasi INTEGRASI.json]
+                                 [--carry OLD.json ["Nama instansi" ...]]
 
 --carry copies the rows of the named instansi from an earlier OUT.json, for sources that can no
 longer be downloaded (mahkamahagung.go.id has blocked automated downloads since Dec 2026).
+With no names, --carry retains all instansi not present in the new input.
 """
-import sys, re, json
+import argparse, re, json
 from collections import defaultdict
 
 PG = {'twk': 65, 'tiu': 80, 'tkp': 166}   # passing grade formasi UMUM 2024 (KepmenPANRB 321/2024)
@@ -87,6 +89,15 @@ SHORT = {
     'Setjen Dewan Perwakilan Daerah': 'Setjen DPD',
     'Sekretariat Jenderal DPR RI': 'Setjen DPR',
     'Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus': 'Dewan Nasional KEK',
+    'Badan Karantina Indonesia': 'Barantin',
+    'Kementerian Koordinator Bidang Politik, Hukum, dan Keamanan': 'Kemenko Polhukam',
+    'Pemerintah Kab. Karawang': 'Pemkab Karawang',
+    'Pemerintah Kab. Pidie': 'Pemkab Pidie',
+    'Pemerintah Kota Surabaya': 'Pemkot Surabaya',
+    'Pemerintah Kab. Sukoharjo': 'Pemkab Sukoharjo',
+    'Pemerintah Provinsi Kep. Bangka Belitung': 'Pemprov Kep. Bangka Belitung',
+    'Pemerintah Provinsi Sulawesi Selatan': 'Pemprov Sulawesi Selatan',
+    'Pemerintah Kab. Lumajang': 'Pemkab Lumajang',
 }
 
 def norm(s):
@@ -168,14 +179,51 @@ class Dict:
             self.idx[k] = len(self.list); self.list.append(k)
         return self.idx[k]
 
-def main(src, out, carry=None, carry_ins=()):
+FIELDS = ['ins', 'jab', 'lok', 'jf', 'q', 'ps', 'n', 'hadir', 'pg', 'pl', 'max',
+          's', 'jr', 'sub', 'fail', 'y23', 'integ', 'skb']
+
+def formasi_key(f):
+    # The location and form type code cells can vary across PDF layouts.
+    # A wrapped integration location can also pick up its quota from the adjacent cell.
+    location = f['lok'].removeprefix(f"{f['kuota']} ")
+    labels = (re.sub(r'[^\w]+', ' ', label.upper()).strip() for label in (location, f['jf']))
+    return f['insK'], f['jabK'], *labels
+
+def skb_summary(formasi):
+    if formasi is None:
+        return None
+    scores, passed = [], []
+    for r in formasi['rows']:
+        if r['ket'] == 'TH' or re.search(r'-[UE]\d', r['ket']):
+            continue
+        score = r.get('skb')
+        if isinstance(score, (int, float)) and 0 <= score <= 100:
+            scores.append(score)
+            if r['ket'].startswith('P/L'):
+                passed.append(score)
+    if not scores:
+        return None
+    return [len(scores), min(scores), max(scores), min(passed, default=None)]
+
+def main(src, out, carry=None, carry_ins=(), integrasi=None):
     F = json.load(open(src))
+    supplements = {}
+    if integrasi:
+        for f in json.load(open(integrasi)):
+            key = formasi_key(f)
+            if not f['integ'] or not all(key) or key in supplements:
+                raise ValueError(f'Formasi integrasi tidak unik atau tidak lengkap: {key}')
+            supplements[key] = f
     d = {k: Dict() for k in ('ins', 'jab', 'lok', 'jf', 'jur')}
     psets, pidx = [], {}
     rows = []
     F = [f for f in F if keep(f)]
     for f in F:
         integ = f['integ']
+        supplement = supplements.pop(formasi_key(f), None) if integrasi and not integ else None
+        if supplement and f['kuota'] != supplement['kuota']:
+            raise ValueError(f'Kuota SKD dan integrasi berbeda: {formasi_key(f)}')
+        skb = skb_summary(f if integ else supplement)
         rs = f['rows']
         pl = [r for r in rs if r['ket'].startswith('P/L')]
         if integ:
@@ -215,16 +263,19 @@ def main(src, out, carry=None, carry_ins=()):
             d['ins'].add(split_ins(f)), d['jab'].add(f['jab']), d['lok'].add(short_lok(f['lok'], f['ins'])),
             d['jf'].add(f['jf']), f['kuota'], pidx[its],
             len(rs), hadir, len(pgpass) if not integ else None, len(pl), mx,
-            s, jr, sub, fail, y23, 1 if integ else 0,
+            s, jr, sub, fail, y23, 1 if integ else 0, skb,
         ])
+    if supplements:
+        raise ValueError(f'{len(supplements)} formasi integrasi tidak ditemukan di sumber SKD')
     if carry:
-        carry_rows(json.load(open(carry)), set(carry_ins), d, psets, pidx, rows)
+        old = json.load(open(carry))
+        names = set(carry_ins) if carry_ins else set(old['dict']['ins']) - set(d['ins'].list)
+        carry_rows(old, names, d, psets, pidx, rows)
     data = {
         'v': 1,
         'tahun': 2024,
         'pg': PG,
-        'fields': ['ins', 'jab', 'lok', 'jf', 'q', 'ps', 'n', 'hadir', 'pg', 'pl', 'max',
-                   's', 'jr', 'sub', 'fail', 'y23', 'integ'],
+        'fields': FIELDS,
         'dict': {k: v.list for k, v in d.items()},
         'insShort': [SHORT.get(n, n) for n in d['ins'].list],
         'ins26': [INS26.get(n, n) for n in d['ins'].list],   # default: nama 2024 (instansi tidak membuka 2026)
@@ -250,13 +301,15 @@ def carry_rows(old, names, d, psets, pidx, rows):
             pidx[its] = len(psets); psets.append(list(its))
         r[i['ps']] = pidx[its]
         r[i['jr']] = [[d['jur'].add(O['jur'][x[0]]), *x[1:]] for x in r[i['jr']]]
-        rows.append(r)
+        rows.append([r[i[k]] if k in i else None for k in FIELDS])
     print(f'carried {len(rows) - n0} formasi from {sorted(names)}')
 
 if __name__ == '__main__':
-    a = sys.argv[1:]
-    if '--carry' in a:
-        k = a.index('--carry')
-        main(a[0], a[1], a[k + 1], a[k + 2:])
-    else:
-        main(a[0], a[1])
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('source')
+    cli.add_argument('output')
+    cli.add_argument('--carry', nargs='+', default=[])
+    cli.add_argument('--integrasi')
+    a = cli.parse_args()
+    carry, *names = a.carry or [None]
+    main(a.source, a.output, carry, names, a.integrasi)

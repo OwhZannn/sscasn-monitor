@@ -160,12 +160,13 @@ def detail_rows(lines, integ):
         if 'Tahun' in hdr:
             r['th'] = num(get('Tahun'))
         if integ:
+            r['skb'] = num(get('S12'))
             r['akhir'] = num(get('S14'))
         rows.append(r)
     return rows
 
 def card_rows(page):
-    """Kemenkes integrasi: one card per participant (no table header)."""
+    """Integration report with one card per participant (no shared table header)."""
     ws = page.get_text('words')
     near = lambda a, b: abs(a - b) < 4
     anchors = sorted((w for w in ws if re.fullmatch(r'\d{17}', w[4]) and w[0] < 120), key=lambda w: w[1])
@@ -189,8 +190,21 @@ def card_rows(page):
         ped = ' '.join(w[4] for w in sorted(ws, key=lambda w: (round(w[1]), w[0]))
                        if 60 <= w[0] < 215 and a[1] - 14 <= w[1] < a[1] + 36 and w[5] not in lab and w is not a)
         ket = ' '.join(w[4] for w in cw if w[0] > 530 and re.fullmatch(r'[A-Z][A-Z/\-0-9]*', w[4]) and w[4] != 'IPK')
+        skb = None
+        lines = lines_of(cw)
+        heading = next((l['y'] for l in lines if 'Skor SKB Total Bobot 60%' in l['text']), None)
+        if heading is not None:
+            for line in lines:
+                if line['y'] <= heading:
+                    continue
+                total = next((num(w[4]) for w in line['w'] if 405 <= w[0] < 438), None)
+                weighted = next((num(w[4]) for w in line['w'] if 444 <= w[0] < 480), None)
+                if total is not None and weighted is not None and abs(total * .6 - weighted) < .001:
+                    skb = total
+                    break
         rows.append(dict(ped=ped, twk=val('Wawasan', 250, 310), tiu=val('Intelegensi', 250, 310),
-                         tkp=val('Karakteristik', 250, 310), tot=val('Intelegensi', 330, 390), ket=ket, akhir=None))
+                         tkp=val('Karakteristik', 250, 310), tot=val('Intelegensi', 330, 390),
+                         ket=ket, skb=skb, akhir=None))
     return rows
 
 def rows_of(p, lines, integ):
@@ -275,6 +289,8 @@ def glued(doc):
 
 def parse(path, src):
     d = pymupdf.open(path)
+    if not d.page_count:
+        raise ValueError(f'PDF tidak memuat halaman yang dapat dibaca: {path}')
     formasi, cur = [], None
     adv = advances(d) if glued(d) else None
     for pno in range(d.page_count):

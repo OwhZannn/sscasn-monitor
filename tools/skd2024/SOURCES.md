@@ -1,14 +1,15 @@
-# Sumber PDF hasil seleksi CPNS 2024 (69 instansi pusat)
+# Sumber PDF hasil seleksi CPNS 2024
 
 Diperiksa 14–15 Des 2026. Untuk setiap PDF yang dipakai, jumlah peserta dan jumlah P/L cocok 100%
 dengan halaman rekap, begitu juga nilai tertinggi pada berkas SKD (rekap integrasi tidak memuatnya). Kolom **Berkas** menunjukkan berkas yang dipakai:
 - **SKD**: hasil SKD, memuat semua pelamar.
 - **Integrasi**: rincian integrasi SKD dan SKB, hanya memuat peserta SKB.
+- **SKD + integrasi**: rekap SKD dan agregat nilai SKB digabung per formasi.
 
 PDF tidak di-commit (berisi nama peserta). Halaman SKD dan perkiraan nilai aman hanya memakai formasi yang
 menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 
-## Dipakai (55)
+## Instansi pusat yang dipakai (57)
 
 | Instansi | Berkas | Formasi | Sumber |
 |---|---|---|---|
@@ -67,18 +68,36 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 | Setjen DPD | SKD | 36 | unggahan pengguna |
 | Setjen Dewan Nasional KEK | SKD | 90 | unggahan pengguna |
 | Kominfo (2026: Komdigi) | SKD | 1.317 | unggahan pengguna; salinan dari Scribd (bukan unduhan resmi), kuota 4.215 sama dengan kepala halaman |
+| Badan Karantina Indonesia | SKD + integrasi | 168 | [Arsip SKD](https://web.archive.org/web/20251101000000id_/https://casn.karantinaindonesia.go.id/files/hasil-skd-cpns.pdf) · [Arsip integrasi](https://web.archive.org/web/20250114223934id_/https://casn.karantinaindonesia.go.id/files/hasil-akhir-cpns.pdf). Jumlah kuota 525 cocok dengan kedua rekap. |
+| Kemenko Polhukam | SKD + integrasi | 35 | [Arsip SKD](https://web.archive.org/web/20250624044202id_/https://polkam.go.id/konten/unggahan/2024/11/Pengumuman-Nomor-8-Tahun-2024-perihal-Hasil-Seleksi-Kompetensi-Dasar-November-20241.pdf) · [Arsip integrasi](https://web.archive.org/web/20250624044218id_/https://polkam.go.id/konten/unggahan/2025/01/Pengumuman-Nomor-11-Tahun-2025-perihal-Hasil-Seleksi-Pengadaan-PNS-Polkam-TA-2024.pdf). Kedua dokumen memuat 35 rekap dengan kuota 86. Kepala laporan SKD menyebut 113. |
+
+## Pemerintah daerah yang dipakai (7)
+
+| Instansi | Berkas | Formasi | Sumber |
+|---|---|---|---|
+| Kabupaten Karawang | SKD + integrasi | 188 | [SKD](https://bkpsdm.karawangkab.go.id/wp-content/uploads/Pengumuman-Hasil-SKD-CPNS-Kab.-Karawang-2024.pdf) · [Integrasi](https://bkpsdm.karawangkab.go.id/wp-content/uploads/REKAP-HASIL-INTEGRASI-SKD-DAN-SKB-PENGADAAN-CPNS-2024.pdf) |
+| Kabupaten Pidie | SKD + integrasi | 56 | [SKD](https://bkpsdm.pidiekab.go.id/media/2024.11/pengumuman_hasil_skd_cpns_2024_kab_pidie1.pdf) · [Integrasi](https://bkpsdm.pidiekab.go.id/media/2025.01/lampiran_ringkasan_hasil_skd-skb1.pdf) |
+| Kota Surabaya | SKD + integrasi | 277 | [SKD](https://bkpsdm.surabaya.go.id/storage/cpns2024/02%20Lampiran%20Pengumuman%20hasil%20SKD%20I.pdf) · [Integrasi](https://bkpsdm.surabaya.go.id/storage/cpns2024/Hasil%20Integrasi%20SKD%20Dan%20SKB%20%28Rincian%29%20Pengadaan%20CPNS%202024.pdf) |
+| Kabupaten Sukoharjo | SKD + integrasi | 94 | [SKD](https://bkpsdm.sukoharjokab.go.id/storage/files/2024/11/pengumuman-hasil-skd-pengadaan-cpns-pemerintah-kabupaten-sukoharjo-formasi-tahun-anggaran-2024.pdf) · [Integrasi pascasanggah](https://bkpsdm.sukoharjokab.go.id/storage/files/2025/01/pengumuman-tentang-hasil-integrasi-nilai-skd-dan-skb-pasca-sanggah-pengadaan-cpns-pemerintah-kabupaten-sukoharjo-formasi-tahun-anggaran-2024.pdf) |
+| Provinsi Kepulauan Bangka Belitung | SKD + integrasi | 33 | [SKD](https://serumpun.babelprov.go.id/sites/default/files/dokumen/pengumuman/Pengumuman%20Hasil%20SKD%20CPNS%20dan%20Peserta%20Yang%20Berhak%20Mengikuti%20SKB%20Tahun%202024.pdf) · [Integrasi](https://serumpun.babelprov.go.id/sites/default/files/dokumen/pengumuman/PENGUMUMAN%20HASIL%20AKHIR%20CPNS%20TAHUN%202024_compressed.pdf) |
+| Provinsi Sulawesi Selatan | SKD + integrasi | 5 | [SKD](https://drive.google.com/file/d/1ySsNncSLRNB1ZplyVSzC49w4HHEs3Izm/view) · [Integrasi](https://drive.google.com/file/d/1EWI37_8kxZNnx8d9Kmf3Xa0OpSCsmmvt/view). Dari lima formasi di sumber, tidak ada yang menerima D-III. |
+| Kabupaten Lumajang | SKD + integrasi | 76 | [SKD rinci](https://bkpsdm.lumajangkab.go.id/uploads/pengumuman/Rekapitulasi%20Hasil%20Seleksi%20SKD%20CPNS%202024.pdf) · [Integrasi rinci](https://bkpsdm.lumajangkab.go.id/uploads/pengumuman/Rekapitulasi%20Integrasi%20SKD-SKB%20CPNS%202024%20Versi%20Rinci.pdf) |
 
 ## Ada URL, tetapi situs menolak unduhan otomatis (bisa diunduh lewat browser)
 
 | Instansi | URL |
 |---|---|
-| Kemenko Polhukam | https://polkam.go.id/konten/unggahan/2024/11/Pengumuman-Nomor-8-Tahun-2024-perihal-Hasil-Seleksi-Kompetensi-Dasar-November-20241.pdf |
-| Badan Karantina | https://casn.karantinaindonesia.go.id/files/hasil-skd-cpns.pdf (sertifikat server tidak lengkap) |
 | BNPT | https://www.bnpt.go.id/pengumuman-tentang-hasil-seleksi-kompetensi-dasar-calon-pegawai-negeri-sipil-badan-nasional-penanggulangan-terorisme-tahunanggaran2024 |
 | KemenPPPA | halaman pengumuman P.2/2025 dan P.10/2024 di kemenpppa.go.id (403) |
 | Basarnas (SKD) | https://basarnas.go.id/storage/files/shares/4053_71b3bc2732cc4af49d088919d715942f_.pdf (403) |
 
-## Tidak ditemukan
+## Instansi lain yang belum diimpor
 
-Kemenkumham (situs CASN tidak aktif), Kemendagri, ESDM, KemenPANRB (404),
-Kemenperin, Komisi Yudisial, Perpusnas, BIG, LPSK, dan BSSN.
+Kemenkumham (situs CASN tidak aktif), Kemendagri, ESDM, BIG, LPSK, dan BSSN belum diimpor.
+
+## Lampiran ditemukan, PDF belum dapat diimpor
+
+- [Kemenperin](https://docshare.wps.com/id/document/integration-results-of-skd-and-skb-for-2024-cpns-recruitment-summary/299067/)
+- [Perpusnas](https://docshare.wps.com/id/document/national-selection-committee-for-casn-procurement-2024-integrated-results-of-skd-and-skb-details-cpns-procurement-2024/298899/)
+- [Setjen Komisi Yudisial](https://www.komisiyudisial.go.id/frontend/announcement_detail/212/pengumuman-hasil-akhir-seleksi-pengadaan-calon-pegawai-negeri-sipil-cpns-sekretariat-jenderal-komisi-yudisial-tahun)
+- [Kementerian PANRB](https://docshare.wps.com/id/document/recap-of-skd-and-skb-integration-results-cpns-procurement-2024-details/298894/)
