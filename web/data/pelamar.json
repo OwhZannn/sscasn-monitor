@@ -1,0 +1,29 @@
+{
+  "tanggal": "2026-12-15T15:00:00+07:00",
+  "sumber": "Infografis BKN \"Jumlah Pelamar dan Submit Per Instansi\" (data hingga 15 Desember 2026 pukul 15.00 WIB)",
+  "ins": {
+    "Kementerian Kehutanan": [258903, 141670],
+    "Kementerian Imigrasi dan Pemasyarakatan": [218606, 118994],
+    "Kementerian Hukum": [155774, 91522],
+    "Badan Pusat Statistik": [141033, 77351],
+    "Kementerian Hak Asasi Manusia": [118535, 69431],
+    "Kementerian Pertanian": [94978, 51910],
+    "Kementerian Pendidikan Dasar dan Menengah": [76019, 32109],
+    "Badan Pengawasan Keuangan dan Pembangunan": [69341, 38765],
+    "Mahkamah Agung RI": [68227, 23147],
+    "Badan Gizi Nasional": [64026, 29634],
+    "Kementerian Pendidikan Tinggi, Sains, dan Teknologi": [58245, 25509],
+    "Kementerian Koperasi": [52197, 29557],
+    "Kementerian Kelautan dan Perikanan": [47570, 26134],
+    "Badan Pemeriksa Keuangan": [44648, 21372],
+    "Kementerian Kesehatan": [40899, 20907],
+    "Kementerian Keuangan": [37242, 20076],
+    "Kementerian Agama": [29500, 16976],
+    "Badan Siber dan Sandi Negara": [21386, 4590],
+    "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional": [19719, 9388],
+    "Kepolisian Negara": [15692, 6237],
+    "Kejaksaan Republik Indonesia": [8435, 2917],
+    "Kementerian Luar Negeri": [6436, 2395],
+    "Badan Intelijen Negara": [6070, 1340]
+  }
+}

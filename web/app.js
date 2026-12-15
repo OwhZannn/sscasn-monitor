@@ -3,6 +3,7 @@ import { percentileScores, label, poolSize, POOL_LUAS } from './score.js';
 import { firebaseConfig } from './firebase-config.js';
 import { buildEstimator, saringD3, terimaD3, savedScore, P_AMAN } from './aman.js';
 import { jejakJurusan } from './jejak.js';
+import { persaingan, urutKetat } from './pelamar.js';
 
 const DEFAULT_JURUSAN = 'D-III TEKNOLOGI KOMPUTER';
 const BARU_MS = 3 * 864e5;
@@ -41,6 +42,8 @@ const S = {
   filtered: [],
   mineIds: new Set(),
   fb: null,
+  pel: null,          // pelamar.json: pelamar dan submit per instansi (BKN)
+  saing: new Map(),   // persaingan per instansi, dihitung dari pelamar.json dan kuota formasi
   skd: null,          // skd2024.json
   est: null,          // perkiraan nilai aman dari SKD 2024, terisi setelah skd2024.json dimuat
   me: savedScore(),   // nilai SKD yang diisi di halaman Nilai SKD 2024
@@ -314,7 +317,32 @@ function renderFilterCount() {
   $('f-count').textContent = n;
 }
 
+function renderSaingan() {
+  const note = $('summary-note');
+  const list = urutKetat(S.saing);
+  if (!list.length) {
+    note.hidden = true;
+    $('summary').innerHTML = '<li class="bell__empty">Data pelamar belum tersedia.</li>';
+    return;
+  }
+  const tgl = new Date(S.pel.tanggal).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+  note.hidden = false;
+  note.textContent = `Submit per kursi = pelamar yang sudah submit ÷ total kuota instansi. Data BKN ${tgl} WIB. Rasio per formasi bisa jauh berbeda.`;
+  const max = list[0].submitPerKursi;
+  const cocok = new Map();
+  for (const it of S.items) cocok.set(it.ins, (cocok.get(it.ins) || 0) + 1);
+  $('summary').innerHTML = list.map((g) => `
+    <li><button data-group-value="${esc(g.ins)}"${cocok.has(g.ins) ? '' : ' disabled'}>
+      <div class="name">${esc(g.ins)}</div>
+      <div class="stats">kuota ${fmt(g.kuota)} · pelamar ${fmt(g.pelamar)} · submit ${fmt(g.submit)}</div>
+      <div class="stats">${cocok.has(g.ins) ? `${fmt(cocok.get(g.ins))} formasi cocok untuk ${esc(S.view)}` : `tidak ada formasi untuk ${esc(S.view)}`}</div>
+      <div class="progress" title="Submit per kursi: ${fmtRasio(g.submitPerKursi)} (pelamar per kursi: ${fmtRasio(g.perKursi)})"><div class="bar"><i style="width:${(g.submitPerKursi / max) * 100}%"></i></div><b>${fmtRasio(g.submitPerKursi)} : 1</b></div>
+    </button></li>`).join('');
+}
+
 function renderSummary() {
+  if (S.group === 'saing') return renderSaingan();
+  $('summary-note').hidden = true;
   const key = S.group;
   const groups = new Map();
   for (const it of S.items) {
@@ -469,6 +497,7 @@ function openDetail(it) {
     ['Jurusan diterima', it.semuaJurusan ? `Semua (${fmt(it.pool)})` : fmt(it.pool)],
     ['Kursi per jurusan', fmtRasio(it.rasio)],
     ['Peringkat', `${it.rank} dari ${it.groupSize}`],
+    ...(S.saing.get(it.ins) ? [['Persaingan instansi', `${fmtRasio(S.saing.get(it.ins).submitPerKursi)} submit per kursi`]] : []),
     ['Jenis formasi', it.jf, true],
     ['Pengadaan', it.pg, true],
     ['Usia', usia, true],
@@ -622,9 +651,11 @@ function setLive(state, text) {
 
 async function refresh() {
   const before = S.changes[0]?.t ?? '';
-  const [d, c] = await Promise.all([getJson('data/formasi.json'), getJson('data/changes.json').catch(() => [])]);
+  const [d, c, pel] = await Promise.all([getJson('data/formasi.json'), getJson('data/changes.json').catch(() => []), S.pel ? S.pel : getJson('data/pelamar.json').catch(() => null)]);
+  S.pel = pel;
   S.data = decode(d);
   S.changes = c;
+  S.saing = persaingan(S.pel, S.data.rows);
   renderAll();
   notifyBrowser(c.filter((x) => x.t > before));
 }
@@ -762,7 +793,7 @@ function bind() {
   $('summary').addEventListener('click', (e) => {
     const b = e.target.closest('[data-group-value]');
     if (!b) return;
-    if (S.group === 'ins') { S.filters.ins = b.dataset.groupValue; $('f-ins').value = S.filters.ins; }
+    if (S.group === 'ins' || S.group === 'saing') { S.filters.ins = b.dataset.groupValue; $('f-ins').value = S.filters.ins; }
     else { S.filters.q = b.dataset.groupValue; $('f-q').value = S.filters.q; }
     rerender();
     document.querySelector('.results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
