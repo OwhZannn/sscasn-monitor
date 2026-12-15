@@ -101,6 +101,9 @@ SHORT = {
     'Pemerintah Provinsi Kep. Bangka Belitung': 'Pemprov Kep. Bangka Belitung',
     'Pemerintah Provinsi Sulawesi Selatan': 'Pemprov Sulawesi Selatan',
     'Pemerintah Kab. Lumajang': 'Pemkab Lumajang',
+    'Pemerintah Kota Yogyakarta': 'Pemkot Yogyakarta',
+    'Pemerintah Kab. Sleman': 'Pemkab Sleman',
+    'Pemerintah Provinsi Jawa Tengah': 'Pemprov Jawa Tengah',
 }
 
 def norm(s):

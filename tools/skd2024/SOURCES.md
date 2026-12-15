@@ -74,7 +74,7 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 | Perpusnas | Integrasi | 88 | unggahan pengguna (salinan docshare.wps.com; kuota 155 sama dengan kepala halaman) |
 | Setjen Komisi Yudisial | Integrasi | 55 | unggahan pengguna (Lampiran II rincian; kuota 145 sama dengan kepala halaman) |
 
-## Pemerintah daerah yang dipakai (7)
+## Pemerintah daerah yang dipakai (10)
 
 | Instansi | Berkas | Formasi | Sumber |
 |---|---|---|---|
@@ -84,6 +84,9 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 | Kabupaten Sukoharjo | SKD + integrasi | 94 | [SKD](https://bkpsdm.sukoharjokab.go.id/storage/files/2024/11/pengumuman-hasil-skd-pengadaan-cpns-pemerintah-kabupaten-sukoharjo-formasi-tahun-anggaran-2024.pdf) · [Integrasi pascasanggah](https://bkpsdm.sukoharjokab.go.id/storage/files/2025/01/pengumuman-tentang-hasil-integrasi-nilai-skd-dan-skb-pasca-sanggah-pengadaan-cpns-pemerintah-kabupaten-sukoharjo-formasi-tahun-anggaran-2024.pdf) |
 | Provinsi Kepulauan Bangka Belitung | SKD + integrasi | 33 | [SKD](https://serumpun.babelprov.go.id/sites/default/files/dokumen/pengumuman/Pengumuman%20Hasil%20SKD%20CPNS%20dan%20Peserta%20Yang%20Berhak%20Mengikuti%20SKB%20Tahun%202024.pdf) · [Integrasi](https://serumpun.babelprov.go.id/sites/default/files/dokumen/pengumuman/PENGUMUMAN%20HASIL%20AKHIR%20CPNS%20TAHUN%202024_compressed.pdf) |
 | Provinsi Sulawesi Selatan | SKD + integrasi | 5 | [SKD](https://drive.google.com/file/d/1ySsNncSLRNB1ZplyVSzC49w4HHEs3Izm/view) · [Integrasi](https://drive.google.com/file/d/1EWI37_8kxZNnx8d9Kmf3Xa0OpSCsmmvt/view). Dari lima formasi di sumber, tidak ada yang menerima D-III. |
+| Kota Yogyakarta | SKD saja | 9 | unggahan pengguna (`lampiran-hasil-skd-cpns-ta-2024`, 41 halaman, kuota 10). Seluruh formasinya S-1, tidak ada D-III. |
+| Kabupaten Sleman | SKD saja | 125 | [SKD](https://bkpp.slemankab.go.id/wp-content/uploads/2024/11/Hasil-Pengolahan-Nilai-SKD-CPNS-Kab.-Sleman-2024.pdf). Kuota 147, 446 halaman; 26 formasi menerima D-III. |
+| Provinsi Jawa Tengah | SKD saja | 146 | [SKD (Lampiran II rekap lengkap)](https://bkd.jatengprov.go.id/cni-content/uploads/files/files/LAMPIRAN%20II%20REKAP%20LENGKAP-compressed%281%29.pdf). Kuota 265, 532 halaman; 44 formasi menerima D-III. |
 | Kabupaten Lumajang | SKD + integrasi | 76 | [SKD rinci](https://bkpsdm.lumajangkab.go.id/uploads/pengumuman/Rekapitulasi%20Hasil%20Seleksi%20SKD%20CPNS%202024.pdf) · [Integrasi rinci](https://bkpsdm.lumajangkab.go.id/uploads/pengumuman/Rekapitulasi%20Integrasi%20SKD-SKB%20CPNS%202024%20Versi%20Rinci.pdf) |
 
 ## Ada URL, tetapi situs menolak unduhan otomatis (bisa diunduh lewat browser)
@@ -92,6 +95,7 @@ menerima D-III; `web/data/skd2024.json` tetap memuat semua jenjang.
 |---|---|
 | BNPT | https://www.bnpt.go.id/pengumuman-tentang-hasil-seleksi-kompetensi-dasar-calon-pegawai-negeri-sipil-badan-nasional-penanggulangan-terorisme-tahunanggaran2024 |
 | KemenPPPA | halaman pengumuman P.2/2025 dan P.10/2024 di kemenpppa.go.id (403) |
+| Kabupaten Bantul | https://asn.bantulkab.go.id/index.php/info-kepegawaian/item/download/623_bfc889b95d8327d230c15eb176ef9cd8 (403) |
 | Basarnas (SKD) | https://basarnas.go.id/storage/files/shares/4053_71b3bc2732cc4af49d088919d715942f_.pdf (403) |
 
 ## Instansi lain yang belum diimpor

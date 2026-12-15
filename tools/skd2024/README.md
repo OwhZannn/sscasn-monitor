@@ -36,7 +36,7 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
   (macOS Vision + tesseract) lalu dicocokkan dengan 17 baris rekapnya: jumlah, lolos PG, peserta SKB, nilai
   tertinggi dan terendah sama persis. Acuan rekap dan koreksi di skrip itu khusus untuk berkas BNN tersebut.
 - Sejak 15 Des 2026 halaman SKD dan perkiraan nilai aman hanya memakai formasi yang menerima D-III
-  (`saringD3` di `web/aman.js`): kini 6.838 formasi (6.623 dari 55 instansi pusat dan 215 dari 6 pemerintah daerah). Data semua jenjang tetap disimpan.
+  (`saringD3` di `web/aman.js`): kini 6.908 formasi (6.623 dari 55 instansi pusat dan 285 dari 8 pemerintah daerah). Data semua jenjang tetap disimpan.
 - 15 Des 2026: ditambah Kemenag, Kemenkeu, Kemensos, Kemenparekraf, Kemenpora, KPU, KPK, Setjen DPR, Setjen DPD,
   dan Setjen Dewan Nasional KEK (54 instansi, 23.744 formasi). Jumlah peserta dan P/L cocok 100% dengan rekap.
   Nama jurusan panjang yang meluber ke kolom sebelah kini digabung kembali.
@@ -55,6 +55,13 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
 - 15 Des 2026: ditambah Kemenperin, Perpusnas, dan Setjen Komisi Yudisial (392 formasi, total 26.385 formasi
   dari 69 instansi). Jumlah peserta, kuota, dan P/L tiap formasi cocok 100% dengan halaman rekap, dan kuota
   per instansi sama dengan kepala halaman (971, 155, 145). Baris instansi lama tidak berubah.
+- 15 Des 2026: ditambah Pemerintah Kota Yogyakarta (9 formasi, hanya SKD; kuota 10; peserta, hadir, P/L, dan nilai tertinggi
+  cocok 100% dengan rekap), total 26.394 formasi dari 70 instansi. Semua formasinya S-1, jadi halaman D-III tidak berubah.
+  Baris lama tidak berubah (dibandingkan setelah dekode kamus).
+- 15 Des 2026: ditambah Pemkab Sleman (125 formasi, kuota 147) dan Pemprov Jawa Tengah (146 formasi, kuota 265), keduanya hanya SKD,
+  total 26.665 formasi dari 72 instansi. Peserta, hadir, P/L, dan nilai tertinggi cocok 100% dengan rekap di 242 formasi
+  yang ada pesertanya. Ada 27 formasi tanpa peserta dan 2 formasi yang semua pesertanya tidak hadir (tanpa nilai).
+  Baris lama tidak berubah. Halaman D-III bertambah 70 formasi (26 Sleman, 44 Jawa Tengah).
 
 ## Perkiraan nilai aman 2026 (`web/aman.js`)
 
